@@ -30,12 +30,12 @@ function render(){
   let html=`<section class="card"><div class="episode-no">Епізод ${ep.id} із 24</div><h2>${esc(ep.title)}</h2><div class="story">${esc(ep.story||"")}</div>`;
   if(ep.type==="task"){
     const task=ep.task;
-    const done=completed(task.number);
     if(!task || changingAttribute){
       html+=`<div class="notice">Обери один атрибут. Після підтвердження відкриється пов'язане з ним завдання.</div>`;
       html+=attributeMarkup(ep);
       html+=`<button id="saveChoice" onclick="saveChoice(${ep.id})" disabled>Підтвердити атрибут</button>`;
     } else {
+      const done=completed(task.number);
       html+=`<div class="task-box"><div><span class="task-number">${task.number}</span><strong>Творча робота №${task.number}: ${esc(task.title)}</strong></div><p>${esc(task.instruction)}</p><p><strong>Умова:</strong> ${esc(task.condition||"Обери відповідну ілюстрацію зі своєї колекції.")}</p></div>`;
       if(!done) html+=`<button class="refresh" onclick="changingAttribute=true;render()">Змінити атрибут</button>`;
       if(done) html+=`<div class="notice success">Цю роботу вже позначено як виконану.</div>`;
