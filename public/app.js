@@ -7,6 +7,7 @@ if (devId) headers["X-Dev-User"] = devId;
 
 let state = null;
 let selectedChoice = null;
+let changingAttribute = false;
 const routeLabels = {key:"🗝️ Золотий ключик",mushroom:"🍄 Чарівний гриб",bottle:"🧪 Пляшечка"};
 
 async function api(url, options={}) {
@@ -30,9 +31,16 @@ function render(){
   if(ep.type==="task"){
     const task=ep.task;
     const done=completed(task.number);
-    html+=`<div class="task-box"><div><span class="task-number">${task.number}</span><strong>Творча робота №${task.number}: ${esc(task.title)}</strong></div><p>${esc(task.instruction)}</p><p><strong>Умова:</strong> ${esc(task.condition||"Обери відповідну ілюстрацію зі своєї колекції.")}</p><div class="notice">Можна використовувати будь-яку розмальовку Disney/Pixar. Не потрібно шукати саме ілюстрацію з Алісою.</div></div>`;
-    if(done) html+=`<div class="notice success">Цю роботу вже позначено як виконану.</div>`;
-    else html+=`<label class="muted">Посилання на фото роботи (необов'язково)</label><input id="imageUrl" placeholder="https://…"><label class="muted">Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Наприклад, назва розмальовки або примітка"></textarea><button onclick="completeTask(${ep.id})">Позначити роботу виконаною</button>`;
+    if(!task || changingAttribute){
+      html+=`<div class="notice">Обери один атрибут. Після підтвердження відкриється пов'язане з ним завдання.</div>`;
+      html+=attributeMarkup(ep);
+      html+=`<button id="saveChoice" onclick="saveChoice(${ep.id})" disabled>Підтвердити атрибут</button>`;
+    } else {
+      html+=`<div class="task-box"><div><span class="task-number">${task.number}</span><strong>Творча робота №${task.number}: ${esc(task.title)}</strong></div><p>${esc(task.instruction)}</p><p><strong>Умова:</strong> ${esc(task.condition||"Обери відповідну ілюстрацію зі своєї колекції.")}</p></div>`;
+      if(!done) html+=`<button class="refresh" onclick="changingAttribute=true;render()">Змінити атрибут</button>`;
+      if(done) html+=`<div class="notice success">Цю роботу вже позначено як виконану.</div>`;
+      else html+=`<label class="muted">Посилання на фото роботи (необов'язково)</label><input id="imageUrl" placeholder="https://…"><label class="muted">Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Наприклад, назва розмальовки або примітка"></textarea><button onclick="completeTask(${ep.id})">Позначити роботу виконаною</button>`;
+    }
   } else if(ep.type==="choice" || ep.type==="routeChoice"){
     html+=`<div class="notice">Обери один варіант. Твій вибір буде збережено в особистій історії.</div>`;
     html+=choiceMarkup(ep);
@@ -86,6 +94,9 @@ function choiceMarkup(ep){
   const list=choices[ep.choice]||[];
   return `<div class="choice-list">${list.map(([v,t,d])=>`<button class="choice" onclick="selectChoice('${v}',this)"><strong>${t}</strong><span>${d}</span></button>`).join("")}</div>`;
 }
+function attributeMarkup(ep){
+  return `<div class="choice-list">${(ep.attributes||[]).map(a=>`<button class="choice" onclick="selectChoice('${a.key}',this)"><strong>${esc(a.label)}</strong><span>${esc(a.instruction)}</span></button>`).join("")}</div>`;
+}
 function selectChoice(value,el){
   selectedChoice=value;
   document.querySelectorAll(".choice").forEach(x=>x.classList.remove("selected"));
@@ -96,6 +107,7 @@ async function saveChoice(episodeId){
   if(!selectedChoice)return;
   try{
     await api("/api/choice",{method:"POST",body:JSON.stringify({episodeId,choice:selectedChoice})});
+    changingAttribute=false;selectedChoice=null;
     await load();
   }catch(e){alert(e.message);}
 }

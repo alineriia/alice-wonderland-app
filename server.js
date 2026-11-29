@@ -84,6 +84,37 @@ const episodes = [
   { id:24, title:"Пробудження", type:"ending", story:"Твоя подорож завершується. Фінал формується з першого предмета, змін маршрутів, союзників і останнього вибору." }
 ];
 
+// Each coloring episode asks the participant to pick one story attribute first.
+// The selected key is stored in the existing participants.choices JSON field.
+const challengeData = {
+  1:{story:"Ти опинилася у дивному коридорі. Навколо десятки дверей, але лише одна з них приховує шлях до Дивокраю. На підлозі лежить золотий ключик. Він ніби чекає, коли ти зробиш правильний вибір.",attributes:[
+    ["key","🗝️ Золотий ключик","Знайди розмальовку, на якій є щось, що може відкрити нові можливості."],
+    ["door","🚪 Маленькі дверцята","Знайди і розфарбуй щось, що приховує за собою цілий інший світ."],
+    ["keyhole","🔒 Замкова щілина","Знайди ілюстрацію з маленькою деталлю, крізь яку можна побачити щось велике або незвичайне."]]},
+  3:{story:"Перед тобою магічна гусінь. Вона сидить на величезному грибі й випускає химерні димові кільця. Гусінь запитує: «Хто ти сьогодні — і чи впевнена ти, що знаєш відповідь?»",attributes:[
+    ["caterpillar","🐛 Гусінь","Знайди персонажа, який перебуває на порозі великих змін."],["mushroom","🍄 Гриб","Знайди щось, що у твоїй розмальовці виглядає зовсім звичайним, але могло б мати чарівну силу."],["smoke","💨 Димові кільця","Знайди ілюстрацію з повторюваними формами, візерунками або незвичайними завитками."],["hookah","🪈 Кальян","Знайди предмет, який асоціюється з відпочинком, мріями або зануренням у власні думки."]]},
+  5:{story:"На столі стоїть маленька пляшечка. Поруч лежить тістечко. На одному написано «Випий мене», на іншому — «З'їж мене». Але ніхто не попередив, що станеться після вибору.",attributes:[
+    ["bottle","🧴 Пляшечка","Знайди щось маленьке, що здатне змінити настрій або атмосферу цілої сцени."],["cake","🍰 Тістечко","Знайди розмальовку з чимось настільки апетитним, що захотілося б порушити всі правила."],["label","🏷️ Етикетка","Знайди предмет, який має незвичайне призначення або приховує свою справжню сутність."]]},
+  7:{story:"Раптом повз тебе пробігає Білий Кролик. Він постійно дивиться на годинник, губить речі та повторює, що страшенно запізнюється. Здається, він знає більше, ніж хоче розповісти.",attributes:[
+    ["rabbit","🐇 Білий Кролик","Знайди персонажа, який явно кудись поспішає або намагається втекти від чогось."],["clock","⏱️ Годинник","Знайди сцену, у якій час ніби зупинився або втратив своє значення."],["gloves","🧤 Рукавички","Знайди щось, що персонаж міг би взяти із собою в дорогу, але без чого не обійтися."],["fan","🪭 Віяло","Знайди ілюстрацію, де є щось, що створює рух, вітер або змінює атмосферу."]]},
+  9:{story:"На гілці дерева з'являється Чеширський Кіт. Спочатку ти бачиш лише його усмішку, потім очі, а потім він знову зникає. «Не всі речі такі, якими здаються», — промовляє голос із порожнечі.",attributes:[
+    ["cat","😸 Чеширський Кіт","Знайди персонажа, який здається доброзичливим, але його справжні наміри залишаються загадкою."],["smile","😁 Усмішка","Знайди ілюстрацію, яка викликає усмішку, хоча її сюжет зовсім не веселий."],["branches","🌳 Гілки дерева","Знайди щось, що має багато шляхів, відгалужень або можливих напрямків розвитку."]]},
+  11:{story:"Ти потрапляєш на дивне чаювання. За столом усі говорять одночасно, чашки постійно змінюють місця, а час, здається, вирішив більше нікуди не рухатися. Тебе запрошують приєднатися.",attributes:[
+    ["teapot","🫖 Чайник","Знайди щось, що може об'єднати різних персонажів в одному місці."],["cups","☕ Чашки","Знайди три або більше предметів, які утворюють цікаву композицію."],["saucers","🍽️ Блюдця","Знайди щось, що зазвичай залишається непоміченим, але робить сцену завершеною."],["hat","🎩 Капелюх","Знайди персонажа з незвичайним образом або таким виглядом, який неможливо сплутати з іншим."]]},
+  13:{story:"За столом дрімає Соня. Вона постійно засинає посеред розмови, але іноді промовляє речі, які здаються дивно пророчими. Можливо, саме сон підкаже тобі наступний шлях.",attributes:[
+    ["dormouse","🐭 Соня","Знайди персонажа, який живе у власному світі мрій або фантазій."],["spoon","🥄 Чайна ложечка","Знайди маленький предмет, який у твоїй розмальовці має непропорційно велике значення."],["sugar","🍬 Цукорниця","Знайди щось солодке на вигляд, але з прихованим характером."],["crumbs","🍪 Крихти печива","Знайди сцену, у якій можна помітити багато дрібних деталей, що створюють цілісну історію."]]},
+  15:{story:"Ти потрапляєш до саду, де садівники в паніці перефарбовують троянди. Королева не терпить помилок, а кожна квітка повинна мати правильний колір. Але що станеться, якщо ти вирішиш порушити її правила?",attributes:[
+    ["white_rose","🌹 Білі троянди","Знайди щось світле, ніжне або тендітне, що може приховувати таємницю."],["red_rose","🌹 Червоні троянди","Знайди сцену, у якій колір може передавати сильні емоції або небезпеку."],["brush","🖌️ Пензлі","Знайди ілюстрацію, у якій хтось щось створює, змінює або перетворює."],["paint","🎨 Фарби","Знайди розмальовку з незвичайним поєднанням кольорів, яке ти зазвичай не обираєш."]]},
+  17:{story:"На дорозі з'являються карткові солдати. Вони марширують у невідомому напрямку й виконують накази своєї королеви. Кожна карта має своє місце, але чи можна змінити правила цієї гри?",attributes:[
+    ["cards","🃏 Гральні карти","Знайди сцену, де персонажі діють за правилами, які здаються безглуздими."],["suits","♠️ Масті","Знайди ілюстрацію, у якій є чотири або більше різних елементів, що добре поєднуються між собою."],["soldiers","🛡️ Карткові солдати","Знайди персонажів, які об'єдналися заради спільної мети."],["crown","👑 Корона","Знайди того, хто виглядає головним, але зовсім не обов'язково ним є."]]},
+  19:{story:"Королева запрошує тебе зіграти в крокет. Але замість звичайних ключок — фламінго, замість м'ячів — їжаки, а ворота постійно рухаються. Тут навіть проста гра перетворюється на справжнє випробування.",attributes:[
+    ["flamingo","🦩 Фламінго","Знайди щось із незвичайною формою, поставою або силуетом."],["hedgehog","🦔 Їжаки","Знайди персонажа, який зовні здається колючим або непривітним, але може мати добре серце."],["mallet","🏏 Крокетний молоток","Знайди предмет, який у твоїй розмальовці використовується зовсім не за своїм призначенням."],["gate","🚧 Ворота","Знайди сцену, у якій хтось стоїть перед важливим вибором або перешкодою."]]},
+  21:{story:"Ти опиняєшся в залі суду. Король намагається зберігати серйозний вигляд, королева вже готова винести вирок, а свідки плутаються у власних словах. Тобі доведеться знайти докази, перш ніж суд завершиться.",attributes:[
+    ["scroll","📜 Сувій","Знайди щось, що могло б розповісти історію або зберігати важливу таємницю."],["throne","🪑 Королівський трон","Знайди місце, яке виглядає як центр влади або головна точка цілої сцени."],["crest","🛡️ Герб","Знайди символ, який міг би представляти цілу родину, команду або спільноту."],["witnesses","👁️ Свідки","Знайди сцену, у якій хтось спостерігає за подіями, але не втручається."]]},
+  23:{story:"Ти знову бачиш кролячу нору. За нею — знайомий світ, але тепер ти вже не та, ким була на початку подорожі. У повітрі кружляють карти, а десь далеко чути цокання годинника. Час вирішити, куди ти хочеш потрапити.",attributes:[
+    ["rabbit_hole","🕳️ Кроликова нора","Знайди ілюстрацію, яка створює відчуття подорожі у невідоме."],["playing_cards","🃏 Карти","Знайди сцену, у якій усе може змінитися через один несподіваний поворот."],["clock","⏰ Годинник","Знайди щось, що символізує завершення одного етапу та початок іншого."],["garden","🌿 Чарівний сад","Знайди місце, у яке хотілося б повернутися після довгої пригоди."]]}
+};
+
 const routeNames = { key: "Золотий ключик", mushroom: "Чарівний гриб", bottle: "Пляшечка" };
 const validRoutes = new Set(Object.keys(routeNames));
 
@@ -134,8 +165,15 @@ async function getParticipant(id) {
   return r.rows[0];
 }
 
-function taskForEpisode(ep, route) {
+function taskForEpisode(ep, route, selectedAttribute) {
   if (ep.type !== "task") return null;
+  const challenge = challengeData[ep.id];
+  if (challenge) {
+    const attribute = challenge.attributes.find(([key]) => key === selectedAttribute);
+    if (!attribute) return null;
+    return { number: ep.task, attribute: attribute[1], title: attribute[1], instruction: attribute[2],
+      condition: "Обери будь-яку відповідну ілюстрацію з розмальовок Disney/Pixar. Не обов'язково, щоб на ній були персонажі з «Аліси в Дивокраї».", common: false };
+  }
   if (ep.common) return { number: ep.task, title: ep.taskTitle, instruction: ep.instruction, condition: ep.condition, common: true };
   const variant = ep.variants[route || "key"];
   return { number: ep.task, title: variant[0], instruction: variant[1], condition: "Обери будь-яку відповідну ілюстрацію з розмальовок Disney/Pixar. Не обов'язково, щоб на ній були персонажі з «Аліси в Дивокраї».", common: false };
@@ -153,7 +191,9 @@ app.get("/api/me", auth, async (req,res) => {
     res.json({ user: { id: p.telegram_id, first_name: p.first_name, username: p.username },
       progress: { currentEpisode: p.current_episode, currentRoute: p.current_route, routeHistory: p.route_history,
         choices: p.choices, storyFlags: p.story_flags, completedTasks: p.completed_tasks },
-      episodes: episodes.map(e => ({...e, task: taskForEpisode(e, p.current_route)})),
+      episodes: episodes.map(e => ({...e, story: challengeData[e.id]?.story || e.story,
+        attributes: challengeData[e.id]?.attributes.map(([key,label,instruction])=>({key,label,instruction})) || null,
+        task: taskForEpisode(e, p.current_route, p.choices?.[String(e.id)])})),
       routeNames });
   } catch(e) { console.error(e); res.status(500).json({error:"Помилка завантаження профілю"}); }
 });
@@ -161,11 +201,13 @@ app.get("/api/me", auth, async (req,res) => {
 app.post("/api/choice", auth, async (req,res) => {
   const { episodeId, choice } = req.body || {};
   const ep = episodes.find(e => e.id === Number(episodeId));
-  if (!ep || !["choice","routeChoice"].includes(ep.type)) return res.status(400).json({error:"У цьому епізоді немає вибору"});
+  if (!ep || (!['choice','routeChoice'].includes(ep.type) && !(ep.type === 'task' && challengeData[ep.id]))) return res.status(400).json({error:"У цьому епізоді немає вибору"});
   try {
     await ensureParticipant(req.user);
     const p = await getParticipant(req.user.id);
     if (Number(episodeId) > p.current_episode) return res.status(409).json({error:"Спочатку пройди попередні епізоди"});
+    if (ep.type === "task" && !challengeData[ep.id].attributes.some(([key]) => key === choice))
+      return res.status(400).json({error:"Обери один з атрибутів цього епізоду"});
     const choices = {...p.choices, [episodeId]: choice};
     let route = p.current_route;
     let history = Array.isArray(p.route_history) ? [...p.route_history] : [];
@@ -179,9 +221,10 @@ app.post("/api/choice", auth, async (req,res) => {
     if (episodeId === 14) flags.invitation = choice;
     if (episodeId === 16) flags.queenSide = choice;
     if (episodeId === 22) flags.ending = choice;
+    const nextEpisode = ep.type === "task" ? p.current_episode : Number(episodeId)+1;
     await pool.query("UPDATE participants SET current_route=$2, route_history=$3, choices=$4, story_flags=$5, current_episode=GREATEST(current_episode,$6), updated_at=NOW() WHERE telegram_id=$1",
-      [req.user.id, route, JSON.stringify(history), JSON.stringify(choices), JSON.stringify(flags), Number(episodeId)+1]);
-    res.json({ok:true, currentRoute:route, nextEpisode:Number(episodeId)+1});
+      [req.user.id, route, JSON.stringify(history), JSON.stringify(choices), JSON.stringify(flags), nextEpisode]);
+    res.json({ok:true, currentRoute:route, nextEpisode});
   } catch(e) { console.error(e); res.status(500).json({error:"Не вдалося зберегти вибір"}); }
 });
 
@@ -194,6 +237,8 @@ app.post("/api/complete-task", auth, async (req,res) => {
     await ensureParticipant(req.user);
     const p = await getParticipant(req.user.id);
     if (Number(episodeId) > p.current_episode) return res.status(409).json({error:"Спочатку пройди попередні епізоди"});
+    if (challengeData[ep.id] && !challengeData[ep.id].attributes.some(([key]) => key === p.choices?.[String(ep.id)]))
+      return res.status(409).json({error:"Спочатку обери атрибут для цього завдання"});
     const completed = Array.isArray(p.completed_tasks) ? [...p.completed_tasks] : [];
     if (!completed.includes(ep.task)) completed.push(ep.task);
     await pool.query(
