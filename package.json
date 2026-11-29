@@ -1,0 +1,16 @@
+{
+  "name": "alice-wonderland-miniapp",
+  "version": "1.0.0",
+  "description": "Telegram Mini App for a branching Alice in Wonderland coloring challenge",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
