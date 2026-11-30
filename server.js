@@ -147,7 +147,7 @@ const courtAssignments = [
 ];
 
 async function ensureCourtAssignment(participant) {
-  if (Number(participant.current_episode) < 12) return participant;
+  if (Number(participant.current_episode) < 9) return participant;
   const flags = {...(participant.story_flags || {})};
   const existing = flags.courtAssignment;
   if (existing && courtAssignments.some(item => item.id === existing.id)) return participant;
@@ -160,6 +160,81 @@ async function ensureCourtAssignment(participant) {
 
 const routeNames = { key: "Шлях таємниць", mushroom: "Зачарований сад", bottle: "Світ змін" };
 const validRoutes = new Set(Object.keys(routeNames));
+
+// New eight-week, three-route story. Story beats 1–4 are shared, weeks 2–5
+// follow one of three branches, then all participants meet at the same court.
+episodes.splice(0,episodes.length,
+  {id:1,title:"Незвичайний Кролик",type:"story"},
+  {id:2,title:"Падіння в кролячу нору",type:"story"},
+  {id:3,title:"Таємничий коридор",type:"story"},
+  {id:4,title:"Три загадкові двері",type:"task",task:1},
+  {id:5,title:"Перша пригода",type:"staticTask",task:2},
+  {id:6,title:"Дивовижна зустріч",type:"staticTask",task:3},
+  {id:7,title:"Чудернацька пригода",type:"staticTask",task:4},
+  {id:8,title:"На порозі Королівства",type:"staticTask",task:5},
+  {id:9,title:"Суд над Валетом чирв",type:"staticTask",task:6},
+  {id:10,title:"Останнє випробування",type:"staticTask",task:7},
+  {id:11,title:"Пробудження",type:"story"},
+  {id:12,title:"Щоденник мандрівниці",type:"staticTask",task:8}
+);
+for(const key of Object.keys(challengeData)) delete challengeData[key];
+challengeData[4]={attributes:[
+  ["sea","🔵 Блакитні двері — Загублене море","Обери цей шлях, якщо хочеш зустріти Мишу, Додо, Білого Кролика, Білля та Гусінь."],
+  ["forest","🟣 Фіолетові двері — Зачарований ліс","Обери цей шлях, якщо тебе кличуть чарівні гриби, Герцогиня, Чеширський Кіт і нескінченне чаювання."],
+  ["cards","🔴 Червоні двері — Королівство карт","Обери цей шлях, якщо хочеш побачити живі троянди, карткових садівників, Королеву й дивовижні ігри."]
+]};
+for(const key of Object.keys(routeNames)) delete routeNames[key];
+Object.assign(routeNames,{sea:"🔵 Блакитні двері — Загублене море",forest:"🟣 Фіолетові двері — Зачарований ліс",cards:"🔴 Червоні двері — Королівство карт"});
+validRoutes.clear(); Object.keys(routeNames).forEach(route=>validRoutes.add(route));
+const secretRewards={sea:"Перлина з моря сліз",forest:"Срібний гриб",cards:"Таємнича карта з ромбом ♦"};
+const commonStories={
+  1:"Біля сестри Аліса помічає Білого Кролика з годинником. Він кудись поспішає, і цікавість бере гору: Аліса біжить за ним.",
+  2:"Кролик зникає у норі, а Аліса стрибає слідом. Вона довго падає крізь тунель, повз полиці, шафи, карти й дивовижні речі.",
+  3:"Падіння завершується у великому залі з багатьма дверима. Золотий ключик відчиняє маленькі дверцята до прекрасного саду, але Аліса ще не може крізь них пройти.",
+  4:"Після пляшечки й тістечка Аліса нарешті стає достатньо маленькою. У саду на неї чекають три нові двері — кожні ведуть до іншої пригоди. Обери свій шлях.",
+  9:"У Королівському залі судять Валета чирв, якого звинувачують у викраденні пиріжків. Король веде слухання, Королева вимагає вироку, а свідки плутаються у відповідях. Алісі випадає власне завдання суду.",
+  10:"Суд стає дедалі безглуздішим. Королева вже хоче покарати Валета, та Аліса більше не боїться й заперечує проти несправедливого вироку. Вона раптом починає рости.",
+  11:"Карткові солдати здіймаються в повітря й летять просто на Алісу. Вона здригається й прокидається біля сестри на березі річки: дивовижна подорож була сном.",
+  12:"Тепер Аліса може зібрати спогади про Дивокрай в одну останню сторінку щоденника. Це завершує її восьмитижневу мандрівку."
+};
+const routeEpisodes={
+ sea:{
+  5:{title:"Море сліз",story:"Аліса знову опиняється у воді після дивовижних змін зросту. Поряд плавають Миша й інші мешканці, які намагаються вибратися на берег.",taskTitle:"Хто дістанеться берега?",instruction:"Розфарбуй водного мешканця, Мишу або сцену з морем сліз."},
+  6:{title:"Перегони Додо",story:"На березі Додо влаштовує перегони без старту й фінішу. Усі біжать як заманеться, тож переможцями стають усі.",taskTitle:"Перегони без правил",instruction:"Розфарбуй Додо або будь-кого з учасників дивної гонки. Додай руху й власних правил."},
+  7:{title:"Дім Білого Кролика",story:"Білий Кролик приймає Алісу за служницю й посилає по віяло та рукавички. Аліса опиняється в його домі й знову виростає.",taskTitle:"Метушня в кролячому домі",instruction:"Розфарбуй Білого Кролика, віяло, рукавички або кімнату, у якій Аліса стала завеликою."},
+  8:{title:"Білль, цуценя й Гусінь",story:"Білля-ящірку відправляють у димар, але Аліса вибирається з дому й зустрічає величезне цуценя. Далі її шлях веде до Гусені на грибі, а за лісом уже видніється Королівський сад.",taskTitle:"Стежка до Королівського саду",instruction:"Розфарбуй Білля, велике цуценя, Гусінь або чарівний гриб — обери того, хто найкраще завершує морську гілку."}
+ },
+ forest:{
+  5:{title:"Грибний гай",story:"Фіолетові двері приводять Алісу на галявину велетенських грибів. Один із них змінює її зріст і допомагає пройти крізь ліс.",taskTitle:"Галявина перетворень",instruction:"Розфарбуй великий гриб або створи власну галявину, де зміна розміру змінює все навколо."},
+  6:{title:"Будинок Герцогині",story:"У будинку всі чхають від перцю, Кухарка кидається посудом, а Герцогиня тримає немовля, яке невдовзі перетвориться на порося.",taskTitle:"Перець і порося",instruction:"Розфарбуй Герцогиню, Кухарку, немовля-порося або найхаотичніший куточок кухні."},
+  7:{title:"Усмішка Чеширського Кота",story:"Серед дерев з’являється Чеширський Кіт. Він говорить загадками, то зникає, то з’являється знову, залишаючи в повітрі усмішку.",taskTitle:"Кіт, що зникає",instruction:"Розфарбуй Чеширського Кота або намалюй лісову сцену, де спершу помітна тільки його усмішка."},
+  8:{title:"Чаювання без кінця",story:"Кіт скеровує Алісу до Капелюшника, Березневого Зайця й Соні. За чаєм вони сперечаються про час, який зупинився після сварки Капелюшника з Часом.",taskTitle:"Чашка для зупиненого часу",instruction:"Розфарбуй учасника чаювання, годинник або композицію з чаєм і солодощами. Додай натяк на час, що застряг."}
+ },
+ cards:{
+  5:{title:"Сад живих троянд",story:"За червоними дверима Аліса потрапляє до саду. Троє карткових садівників поспіхом фарбують білі троянди на червоні, бо посадили не ті квіти.",taskTitle:"Троянди й садівники",instruction:"Розфарбуй трояндову композицію або карткових садівників. Виріши, чи залишити одну троянду білою."},
+  6:{title:"Поява Чирвової Королеви",story:"До саду прибуває карткова процесія. Аліса знайомиться з Чирвовою Королевою та Королем, а Королева запрошує її зіграти у крокет.",taskTitle:"Королівська процесія",instruction:"Розфарбуй Королеву, Короля або карткову процесію, що проходить садом."},
+  7:{title:"Крокетний майданчик",story:"У Королеви фламінго стають молотками, їжаки — м’ячами, а карткові солдати — воротами. Гра постійно змінюється, а Королева сердиться.",taskTitle:"Найдивніша гра в крокет",instruction:"Розфарбуй фламінго, їжака або сцену крокету. Покажи, як важко грати за правилами, що весь час змінюються."},
+  8:{title:"Грифон, Черепаха й танець омарів",story:"Грифон знайомить Алісу з Казна-Що-Не-Черепахою. Та розповідає про дивну школу й морське життя, а потім вони згадують квадриль омарів. З палацу долинають сурми: усіх кличуть на суд.",taskTitle:"Танець перед судом",instruction:"Розфарбуй Грифона, Казна-Що-Не-Черепаху або танок омарів — останню пригоду перед поверненням до Королівства карт."}
+ }
+};
+courtAssignments.splice(0,courtAssignments.length,
+ {id:"cook",name:"Кухарка Герцогині",icon:"👩‍🍳",image:null,instruction:"Намалюй Кухарку з суду: додай перцеву хмару, ложку чи казан."},
+ {id:"jurors",name:"Дванадцять присяжних",icon:"🃏",image:"/assets/soldiers.png",instruction:"Намалюй сторінку з дванадцятьма присяжними. Якщо готової ілюстрації немає — створи власний ряд із 12 карткових персонажів."},
+ {id:"hearts_knave",name:"Валет чирв",icon:"♥️",image:"/assets/cards.png",instruction:"Знайди сторінку з Валетом чирв. Якщо в розмальовці є різні масті, обери сторінку, де трапляється ромб ♦, і додай до неї Валета."},
+ {id:"king",name:"Король",icon:"👑",image:"/assets/crown.png",instruction:"Намалюй Короля, який веде слухання, читає сувій або намагається навести лад у суді."},
+ {id:"queen",name:"Чирвова Королева",icon:"👑",image:"/assets/crest.png",instruction:"Намалюй Королеву в суді — з короною, картковою вартою або грізним наказом."},
+ {id:"hatter",name:"Божевільний Капелюшник",icon:"🎩",image:"/assets/hat.png",instruction:"Намалюй Капелюшника як свідка: додай великий капелюх, чашку чаю або його плутану відповідь."}
+);
+function storyForEpisode(ep,route){return routeEpisodes[route]?.[ep.id]?.story||commonStories[ep.id]||"";}
+function titleForEpisode(ep,route){return routeEpisodes[route]?.[ep.id]?.title||ep.title;}
+function wildTaskForEpisode(ep,route,choices={},storyFlags={}){
+ if(ep.id===4){const a=challengeData[4].attributes.find(([key])=>key===choices["4"]);return a?{number:1,title:"Символ шляху: "+a[1].replace(/^\S+\s/,""),instruction:"Знайди й розфарбуй зображення обраних дверей або створи власний портал у свій маршрут.",condition:"Цей вибір визначає твої чотири наступні пригоди.",attribute:a[1]}:null;}
+ if(ep.id>=5&&ep.id<=8){const s=routeEpisodes[route]?.[ep.id];return s?{number:ep.task,title:s.taskTitle,instruction:s.instruction,condition:"Твої двері: "+routeNames[route]+"."}:null;}
+ if(ep.id===9){const a=courtAssignments.find(item=>item.id===storyFlags.courtAssignment?.id);return a?{number:6,title:"Тобі випав суд: "+a.name,instruction:a.instruction,condition:"Знайди персонажа у своїй розмальовці або створи власну сцену суду.",courtAssignment:a}:null;}
+ if(ep.id===10)return{number:7,title:"Аліса говорить правду",instruction:"Розфарбуй Алісу, яка сперечається з Королевою, або створи сцену, де героїня знаходить у собі сміливість заперечити несправедливості.",condition:"Покажи контраст між маленькою Алісою й владною Королевою."};
+ if(ep.id===12)return{number:8,title:"Остання сторінка пригоди",instruction:"Створи фінальну сторінку щоденника: Аліса прокидається біля сестри, а навколо лишаються спогади про її обраний маршрут.",condition:"Додай хоча б одного персонажа або символ зі свого маршруту."};
+ return null;
+}
 
 function verifyTelegramInitData(initData) {
   if (!process.env.BOT_TOKEN || !initData) return null;
@@ -208,60 +283,6 @@ async function getParticipant(id) {
   return r.rows[0];
 }
 
-async function migrateProgressToTwelve(p) {
-  if (p.story_flags?.episodeFormat === "book-12") return p;
-  const completed = (Array.isArray(p.completed_tasks) ? p.completed_tasks : []).map(Number).filter(n => n >= 1 && n <= 12);
-  const firstUnfinished = Array.from({length:12}, (_,i)=>i+1).find(n=>!completed.includes(n)) || 12;
-  const choices = {...(p.choices || {})};
-  for (const [episodeId, challenge] of Object.entries(challengeData)) {
-    const selected = choices[episodeId];
-    if (selected && !challenge.attributes.some(([key])=>key===selected)) delete choices[episodeId];
-  }
-  const flags = {...(p.story_flags || {}), episodeFormat:"book-12"};
-  const routeByFirstAttribute = {key:"key",door:"mushroom",keyhole:"bottle"};
-  let route = p.current_route;
-  const history = Array.isArray(p.route_history) ? [...p.route_history] : [];
-  if (!route && routeByFirstAttribute[choices["1"]]) {
-    route = routeByFirstAttribute[choices["1"]];
-    history.push({episode:1,route,attribute:choices["1"],at:new Date().toISOString()});
-  }
-  await pool.query("UPDATE participants SET current_episode=$2,current_route=$3,route_history=$4,choices=$5,story_flags=$6,updated_at=NOW() WHERE telegram_id=$1",
-    [p.telegram_id,firstUnfinished,route,JSON.stringify(history),JSON.stringify(choices),JSON.stringify(flags)]);
-  return {...p,current_episode:firstUnfinished,current_route:route,route_history:history,choices,story_flags:flags,completed_tasks:completed};
-}
-
-function taskForEpisode(ep, route, choices = {}, storyFlags = {}) {
-  const routeCondition = {
-    key:"Додай до роботи мотив прихованого проходу, таємного місця або загадкового знака.",
-    mushroom:"Додай природну деталь: рослину, гриб або маленького мешканця лісу.",
-    bottle:"Передай зміну масштабу, часу чи звичних пропорцій."
-  }[route] || "Додай деталь, що нагадує про шлях, обраний на початку пригоди.";
-  const challenge = challengeData[ep.id];
-  if (challenge) {
-    const attribute = challenge.attributes.find(([key]) => key === choices[String(ep.id)]);
-    if (!attribute) return null;
-    return { number:ep.task, attribute:attribute[1], title:attribute[1], instruction:attribute[2],
-      condition:`Обери ілюстрацію з будь-якої розмальовки. Шляхова умова: ${routeCondition}`, common:false };
-  }
-  if (ep.id === 12) {
-    const selected = courtAssignments.find(item => item.id === storyFlags.courtAssignment?.id);
-    if (!selected) return null;
-    return {number:ep.task,title:`Жереб суду: ${selected.name}`,instruction:selected.instruction,
-      courtAssignment:selected,condition:"Знайди відповідну сторінку у своїй розмальовці або створи власну сцену суду."};
-  }
-  if (ep.type === "staticTask") {
-    const options = staticTasks[ep.id] || {};
-    const previousChoice = choices[String(ep.id - 1)];
-    const task = options[previousChoice] || options.default || Object.values(options)[0];
-    if (!task) return null;
-    return { number:ep.task, title:task.title, instruction:task.instruction,
-      bridge:storyBridges[ep.id]?.[previousChoice] || "Твій попередній вибір привів тебе до наступної глави пригоди.",
-      condition:`Обери ілюстрацію з будь-якої розмальовки. Шляхова умова: ${routeCondition}`, common:false };
-  }
-  if (ep.type !== "task") return null;
-  if (ep.common) return { number:ep.task, title:ep.taskTitle, instruction:ep.instruction, condition:ep.condition, common:true };
-  return null;
-}
 async function initDb() {
   const schema = fs.readFileSync(path.join(__dirname, "db", "schema.sql"), "utf8");
   await pool.query(schema);
@@ -271,24 +292,16 @@ app.get("/api/me", auth, async (req,res) => {
   try {
     await ensureParticipant(req.user);
     let p = await getParticipant(req.user.id);
-    p = await migrateProgressToTwelve(p);
     p = await ensureCourtAssignment(p);
-    const routeByAttribute = {key:"key",door:"mushroom",keyhole:"bottle",caterpillar:"key",mushroom:"mushroom",hookah:"bottle"};
     let currentRoute = p.current_route;
     let routeHistory = Array.isArray(p.route_history) ? [...p.route_history] : [];
-    const firstAttribute = p.choices?.["1"];
-    if (!currentRoute && routeByAttribute[firstAttribute]) {
-      currentRoute = routeByAttribute[firstAttribute];
-      routeHistory.push({episode:1,route:currentRoute,attribute:firstAttribute,at:new Date().toISOString()});
-      await pool.query("UPDATE participants SET current_route=$2,route_history=$3,updated_at=NOW() WHERE telegram_id=$1",
-        [req.user.id,currentRoute,JSON.stringify(routeHistory)]);
-    }
     res.json({ user:{id:p.telegram_id,first_name:p.first_name,username:p.username},
       progress:{currentEpisode:p.current_episode,currentRoute,routeHistory,choices:p.choices,storyFlags:p.story_flags,completedTasks:p.completed_tasks},
       episodes:episodes.map(e=>({...e,
-        story:challengeData[e.id]?.story || "",
+        title:titleForEpisode(e,currentRoute),
+        story:storyForEpisode(e,currentRoute),
         attributes:challengeData[e.id]?.attributes.map(([key,label,instruction])=>({key,label,instruction})) || null,
-        task:taskForEpisode(e,currentRoute,p.choices || {},p.story_flags || {})
+        task:wildTaskForEpisode(e,currentRoute,p.choices || {},p.story_flags || {})
       })),
       routeNames });
   } catch(e) { console.error(e); res.status(500).json({error:"Помилка завантаження профілю"}); }
@@ -302,16 +315,13 @@ app.post("/api/choice", auth, async (req,res) => {
     await ensureParticipant(req.user);
     const p = await getParticipant(req.user.id);
     if (Number(episodeId) > p.current_episode) return res.status(409).json({error:"Спочатку пройди попередні епізоди"});
+    if (Number(episodeId) === 4 && (p.completed_tasks || []).includes(1)) return res.status(409).json({error:"Маршрут уже закріплено після першої творчої роботи"});
     if (!challengeData[ep.id].attributes.some(([key])=>key===choice))
       return res.status(400).json({error:"Обери один з атрибутів цього епізоду"});
     const choices = {...(p.choices||{}),[String(episodeId)]:choice};
     let route = p.current_route;
     const history = Array.isArray(p.route_history) ? [...p.route_history] : [];
-    const routeByEpisodeAttribute = {
-      1:{key:"key",door:"mushroom",keyhole:"bottle"},
-      5:{caterpillar:"key",mushroom:"mushroom",hookah:"bottle"}
-    };
-    const nextRoute = routeByEpisodeAttribute[Number(episodeId)]?.[choice];
+    const nextRoute = Number(episodeId)===4 && validRoutes.has(choice) ? choice : null;
     if (nextRoute) {
       route = nextRoute;
       history.push({episode:Number(episodeId),route,attribute:choice,at:new Date().toISOString()});
@@ -333,7 +343,7 @@ app.post("/api/complete-task", auth, async (req,res) => {
     if (Number(episodeId) > p.current_episode) return res.status(409).json({error:"Спочатку пройди попередні епізоди"});
     if (challengeData[ep.id] && !challengeData[ep.id].attributes.some(([key]) => key === p.choices?.[String(ep.id)]))
       return res.status(409).json({error:"Спочатку обери атрибут для цього завдання"});
-    if (ep.type === "staticTask" && !taskForEpisode(ep,p.current_route,p.choices || {},p.story_flags || {}))
+    if (ep.type === "staticTask" && !wildTaskForEpisode(ep,p.current_route,p.choices || {},p.story_flags || {}))
       return res.status(409).json({error:"Не вдалося визначити завдання за попереднім вибором"});
     const completed = Array.isArray(p.completed_tasks) ? [...p.completed_tasks] : [];
     if (!completed.includes(ep.task)) completed.push(ep.task);
@@ -345,7 +355,11 @@ app.post("/api/complete-task", auth, async (req,res) => {
     );
     await pool.query("UPDATE participants SET completed_tasks=$2, current_episode=GREATEST(current_episode,$3), updated_at=NOW() WHERE telegram_id=$1",
       [req.user.id, JSON.stringify(completed), Math.min(Number(episodeId)+1,12)]);
-    if (Number(episodeId) === 11) await ensureCourtAssignment({...p,current_episode:12});
+    if (Number(episodeId) === 7 && !p.story_flags?.secretDoorReward) {
+      const flags={...(p.story_flags||{}),secretDoorReward:secretRewards[p.current_route]||"Золотий ключик"};
+      await pool.query("UPDATE participants SET story_flags=$2,updated_at=NOW() WHERE telegram_id=$1",[req.user.id,JSON.stringify(flags)]);
+    }
+    if (Number(episodeId) === 8) await ensureCourtAssignment({...p,current_episode:9});
     res.json({ok:true, completedTasks:completed, nextEpisode:Math.min(Number(episodeId)+1,12)});
   } catch(e) { console.error(e); res.status(500).json({error:"Не вдалося зберегти роботу"}); }
 });

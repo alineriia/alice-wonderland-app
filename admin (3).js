@@ -1,0 +1,45 @@
+const tgAdmin = window.Telegram?.WebApp;
+if (tgAdmin) { tgAdmin.ready(); tgAdmin.expand(); }
+const adminHeaders = {};
+if (tgAdmin?.initData) adminHeaders["X-Telegram-Init-Data"] = tgAdmin.initData;
+const devAdmin = new URLSearchParams(location.search).get("dev");
+if (devAdmin) adminHeaders["X-Dev-User"] = devAdmin;
+
+let allParticipants = [];
+const labels = {sea:"🔵 Загублене море",forest:"🟣 Зачарований ліс",cards:"🔴 Королівство карт"};
+const courtDrawLabels = {cook:"Кухарка",jurors:"12 присяжних",hearts_knave:"Валет чирв",king:"Король",queen:"Чирвова Королева",hatter:"Капелюшник"};
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function choiceCell(choices, episode){const value=choices?.[String(episode)];return value?`<span>${safe(labels[value]||value)}</span>`:'<span class="cell-empty">—</span>';}
+function attributeCell(choices, episode){const value=choices?.[String(episode)];return value?`<span>${safe(attributeLabels[`${episode}:${value}`]||value)}</span>`:'<span class="cell-empty">—</span>';}
+async function loadAdmin(){
+  const error=document.getElementById("error");error.classList.add("hidden");
+  try{
+    const res=await fetch("/api/admin/participants",{headers:adminHeaders});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||"Немає доступу до адмінпанелі");
+    allParticipants=data.participants||[];
+    document.getElementById("count").textContent=`Учасників: ${allParticipants.length}`;
+    renderRows(allParticipants);
+  }catch(e){error.textContent=e.message+" Відкрий цю сторінку через Telegram-бота під акаунтом адміністратора.";error.classList.remove("hidden");}
+}
+function renderRows(list){
+  const body=document.getElementById("rows");
+  if(!list.length){body.innerHTML='<tr><td colspan="4">Учасників поки немає.</td></tr>';return;}
+  body.innerHTML=list.map(p=>{
+    const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||p.username||"Без імені";
+    const done=Array.isArray(p.completed_tasks)?p.completed_tasks.length:0;
+    const route=p.current_route?labels[p.current_route]||p.current_route:"Ще не обрано";
+    const courtDraw=p.story_flags?.courtAssignment?.id;
+    return `<tr>
+      <td>${safe(name)}<br><span class="muted">@${safe(p.username||"—")} · ID ${safe(p.telegram_id)}</span></td>
+      <td>${Math.min(Number(p.current_episode)||1,12)}/12</td>
+      <td class="task-count">${done}/8</td>
+      <td>${safe(route)}${courtDraw&&courtDrawLabels[courtDraw]?`<br><span class="muted">Суд: ${safe(courtDrawLabels[courtDraw])}</span>`:""}</td>
+    </tr>`;
+  }).join("");
+}
+function filterRows(){
+  const q=document.getElementById("search").value.trim().toLowerCase();
+  renderRows(allParticipants.filter(p=>[p.first_name,p.last_name,p.username,p.telegram_id].join(" ").toLowerCase().includes(q)));
+}
+loadAdmin();

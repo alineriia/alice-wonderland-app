@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS participants (
   first_name TEXT,
   last_name TEXT,
   current_episode INTEGER NOT NULL DEFAULT 1 CHECK (current_episode BETWEEN 1 AND 24),
-  current_route TEXT CHECK (current_route IN ('key', 'mushroom', 'bottle') OR current_route IS NULL),
+  current_route TEXT CHECK (current_route IN ('sea', 'forest', 'cards') OR current_route IS NULL),
   route_history JSONB NOT NULL DEFAULT '[]'::jsonb,
   choices JSONB NOT NULL DEFAULT '{}'::jsonb,
   story_flags JSONB NOT NULL DEFAULT '{}'::jsonb,

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5ead5">
+  <title>Адмінпанель — Три шляхи до Дивокраю</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/styles.css?v=15">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <div class="app admin-app">
+    <header class="top">
+      <div class="eyebrow">КЕРУВАННЯ ЧЕЛЕНДЖЕМ</div>
+      <h1>Адмінпанель</h1>
+      <p>Обраний маршрут і прогрес восьмитижневого челенджу</p>
+    </header>
+    <main>
+      <section class="card">
+        <div class="admin-toolbar">
+          <div><strong id="count">Завантаження…</strong><div class="muted">Учасники та їхні рішення на кожному сюжетному кроці</div></div>
+          <button class="refresh" onclick="loadAdmin()">Оновити</button>
+        </div>
+        <input id="search" placeholder="Пошук за ім'ям або Telegram ID" oninput="filterRows()">
+        <div id="error" class="notice hidden"></div>
+        <div class="table-wrap">
+          <table id="participants">
+            <thead><tr>
+              <th>Учасник</th><th>Епізод</th><th>Роботи / 8</th><th>Маршрут і жереб суду</th>
+            </tr></thead>
+            <tbody id="rows"><tr><td colspan="4">Завантаження…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="muted">Таблицю можна прокручувати горизонтально. Дані оновлюються кнопкою «Оновити».</p>
+      </section>
+      <section class="card">
+        <h2>Як читати таблицю</h2>
+        <p class="muted">Кожен рядок — один учасник. Маршрут показує обрані двері, а після початку суду — випадково призначеного персонажа.</p>
+        <p class="muted">Стовпець «Роботи» показує кількість зданих робіт із 8; епізод — місце учасника в історії з 12 сюжетних кроків.</p>
+      </section>
+    </main>
+    <footer>Адміністративний доступ · Аліса в Дивокраї</footer>
+  </div>
+  <script src="/admin.js?v=7"></script>
+</body>
+</html>

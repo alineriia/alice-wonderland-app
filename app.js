@@ -8,17 +8,15 @@ if (devId) headers["X-Dev-User"] = devId;
 let state = null;
 let selectedChoice = null;
 let changingAttribute = false;
-const routeLabels = {key:"Шлях таємниць",mushroom:"Зачарований сад",bottle:"Світ змін"};
-const routeChoiceLabels = {
-  key:"Шлях Золотого Ключика",door:"Шлях до Зачарованого саду",keyhole:"Світ крізь замкову щілину",
-  caterpillar:"Шлях Гусені",mushroom:"Шлях Чарівного гриба",hookah:"Шлях Димових кілець"
-};
+const routeLabels = {sea:"🔵 Загублене море",forest:"🟣 Зачарований ліс",cards:"🔴 Королівство карт"};
+const routeChoiceLabels = {sea:routeLabels.sea,forest:routeLabels.forest,cards:routeLabels.cards};
 function currentRouteLabel(){
   const choices=state.progress.choices||{};
-  const latest=choices["5"]||choices["1"];
-  return routeChoiceLabels[latest]||routeLabels[state.progress.currentRoute]||"ще не обрано";
+  const chosen=choices["4"];
+  return routeChoiceLabels[chosen]||routeLabels[state.progress.currentRoute]||"ще не обрано";
 }
 const attributeImages = {
+  sea:"/assets/tears.png",forest:"/assets/mushroom-icon.png",cards:"/assets/cards.png",
   key:"/assets/golden-key.png",door:"/assets/little-door.png",keyhole:"/assets/keyhole.png",
   caterpillar:"/assets/caterpillar.png",mushroom:"/assets/mushroom-icon.png",
   smoke:"/assets/smoke-rings.png",hookah:"/assets/hookah.png",
@@ -38,9 +36,7 @@ const attributeImages = {
 };
 const episodeIllustrations = {
   1:"/assets/alice-peeking-rabbit-running.jpg",
-  5:"/assets/episode-03.jpg",
-  7:"/assets/episode-11.jpg",
-  11:"/assets/episode-21.jpg"
+  9:"/assets/episode-21.jpg"
 };
 
 async function api(url, options={}) {
@@ -55,15 +51,16 @@ function completed(n){return (state.progress.completedTasks||[]).includes(n);}
 function renderProfile(){
   const el=document.getElementById("profile");el.classList.remove("hidden");
   const count=(state.progress.completedTasks||[]).length;
-  el.innerHTML=`<div><strong>${esc(state.user.first_name||"Мандрівник")}</strong><div class="muted">${state.progress.currentRoute?esc(currentRouteLabel()):"Маршрут ще не обрано"}</div></div><div style="min-width:115px;text-align:right"><strong>${count}/12</strong><div class="muted">творчих робіт</div><div class="progress"><span style="width:${count/12*100}%"></span></div></div>`;
+  el.innerHTML=`<div><strong>${esc(state.user.first_name||"Мандрівник")}</strong><div class="muted">${state.progress.currentRoute?esc(currentRouteLabel()):"Маршрут ще не обрано"}</div></div><div style="min-width:115px;text-align:right"><strong>${count}/8</strong><div class="muted">творчих робіт</div><div class="progress"><span style="width:${count/8*100}%"></span></div></div>`;
 }
 function render(){
   renderProfile();
   const ep=currentEpisode(), root=document.getElementById("content");
   const total=state.episodes.length;
   const count=(state.progress.completedTasks||[]).length;
-  let html=`<section class="card"><div class="episode-no">Епізод ${ep.id} із ${total}</div><h2>${esc(ep.title)}</h2>`;
-  if(ep.type==="task" && ep.story) html+=`<div class="story">${esc(ep.story)}</div>`;
+  const week=ep.id<=4?1:ep.id<=8?ep.id-3:ep.id===9?6:ep.id<=11?7:8;
+  let html=`<section class="card"><div class="episode-no">Тиждень ${week} із 8 · Епізод ${ep.id} із ${total}</div><h2>${esc(ep.title)}</h2>`;
+  if(ep.story && ep.type!=="story") html+=`<div class="story">${esc(ep.story)}</div>`;
   if(ep.type==="task" && episodeIllustrations[ep.id]) html+=`<figure class="episode-illustration"><img src="${episodeIllustrations[ep.id]}" alt="Ілюстрація епізоду «${esc(ep.title)}»"></figure>`;
   if(ep.type==="task"){
     const task=ep.task;
@@ -80,14 +77,18 @@ function render(){
     }
   } else if(ep.type==="staticTask"){
     const task=ep.task, done=completed(task?.number);
+    if(!task) html+=`<div class="notice">Спершу потрібно обрати двері в четвертому епізоді, щоб відкрити цей маршрут.</div>`;
     if(task?.bridge) html+=`<div class="notice story-bridge">${esc(task.bridge)}</div>`;
+    if(ep.id>=8 && state.progress.storyFlags?.secretDoorReward) html+=`<div class="notice secret-reward"><strong>Ти знайшла таємні дверцята!</strong><br>За ними чекала рідкісна знахідка: ${esc(state.progress.storyFlags.secretDoorReward)}. Цей бонус не змінює основний маршрут.</div>`;
     if(task?.courtAssignment){const draw=task.courtAssignment;html+=`<div class="court-draw"><div class="court-draw-label">Тобі випав персонаж суду</div><div class="court-draw-person">${draw.image?`<img src="${esc(draw.image)}" alt="">`:`<span>${esc(draw.icon||"🎭")}</span>`}<strong>${esc(draw.name)}</strong></div><p>Намалюй цього героя або знайди сторінку з ним у своїй розмальовці.</p></div>`;}
     if(task) html+=`<div class="task-box"><div><span class="task-number">${task.number}</span><strong>Творча робота №${task.number}: ${esc(task.title)}</strong></div><p>${esc(task.instruction)}</p><p><strong>Умова:</strong> ${esc(task.condition||"Обери відповідну ілюстрацію зі своєї колекції.")}</p></div>`;
     if(done) html+=`<div class="notice success">Цю роботу вже позначено як виконану.</div>`;
-    else html+=`<label class="muted">Посилання на фото роботи (необов'язково)</label><input id="imageUrl" placeholder="https://…"><label class="muted">Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Наприклад, назва розмальовки або примітка"></textarea><button onclick="completeTask(${ep.id})">Позначити роботу виконаною</button>`;
-    if(ep.id===12 && done) html+=`<div class="notice success">Ти завершила всі 12 творчих робіт і дійшла до фіналу пригоди.</div>`;
+    else if(task) html+=`<label class="muted">Посилання на фото роботи (необов'язково)</label><input id="imageUrl" placeholder="https://…"><label class="muted">Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Наприклад, назва розмальовки або примітка"></textarea><button onclick="completeTask(${ep.id})">Позначити роботу виконаною</button>`;
+    if(ep.id===12 && done) html+=`<div class="notice success">Ти завершила всі 8 творчих робіт і дійшла до фіналу пригоди.</div><div class="diploma"><div class="diploma-kicker">Диплом мандрівниці</div><h3>${esc(state.user.first_name||"Мандрівниця")}</h3><p>пройшла шлях «${esc(currentRouteLabel())}» та завершила пригоду в Дивокраї.</p><span>Аліса в Дивокраї · 8 творчих тижнів</span></div>`;
+  } else if(ep.type==="story"){
+    html+=`<div class="story">${esc(ep.story||"")}</div><button onclick="advanceStory(${ep.id})">Продовжити пригоду</button>`;
   }
-  html+=`</section><section class="card"><h3>Твій прогрес</h3><div class="muted">Епізод ${ep.id}/${total} · Виконано ${count}/12 робіт</div><div class="progress"><span style="width:${count/12*100}%"></span></div><p class="muted">Маршрут: ${esc(currentRouteLabel())}</p></section>`;
+  html+=`</section><section class="card"><h3>Твій прогрес</h3><div class="muted">Тиждень ${week}/8 · Епізод ${ep.id}/${total} · Виконано ${count}/8 робіт</div><div class="progress"><span style="width:${count/8*100}%"></span></div><p class="muted">Маршрут: ${esc(currentRouteLabel())}</p></section>`;
   root.innerHTML=html;
 }
 

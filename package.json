@@ -1,7 +1,7 @@
 {
-  "name": "alice-wonderland-miniapp",
+  "name": "alice-three-paths-wonderland-miniapp",
   "version": "1.0.0",
-  "description": "Telegram Mini App for a branching Alice in Wonderland coloring challenge",
+  "description": "Eight-week Telegram Mini App with three branching Alice in Wonderland routes",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
