@@ -128,6 +128,36 @@ const storyBridges = {
   }
 };
 
+// A participant receives one persistent, random court drawing prompt on
+// entering the final episode. The assignment lives in story_flags JSON, so
+// this does not require a database schema change.
+const courtAssignments = [
+  {id:"cook",name:"Кухарка",icon:"👩‍🍳",image:null,instruction:"Намалюй Кухарку з суду: згадай її перцеву кухню, ложку або казан і перенеси один із цих образів на сторінку."},
+  {id:"jurors",name:"Дванадцять присяжних",icon:"🃏",image:"/assets/soldiers.png",instruction:"Знайди сторінку, де є дванадцять персонажів або предметів. Якщо такої немає — створи власну групу з дванадцяти присяжних."},
+  {id:"hearts_knave",name:"Валет чирв",icon:"♥️",image:"/assets/cards.png",instruction:"Знайди сторінку з Валетом чирв. Якщо у твоїй розмальовці є різні карткові масті, обери сторінку, де трапляється ромб ♦, і додай до неї Валета."},
+  {id:"king",name:"Король",icon:"👑",image:"/assets/crown.png",instruction:"Намалюй Короля під час суду — на троні або поруч із сувоєм, коли він намагається вести слухання за правилами."},
+  {id:"queen",name:"Королева",icon:"👑",image:"/assets/crest.png",instruction:"Намалюй Королеву в судовій залі: додай корону, суворий жест або карткову варту."},
+  {id:"white_rabbit",name:"Білий Кролик",icon:"🐇",image:"/assets/rabbit.png",instruction:"Знайди сторінку з Білим Кроликом і зобрази його у суді з віялом, рукавичками чи трубою, якою він оголошує свідків."},
+  {id:"alice",name:"Аліса",icon:"👧🏻",image:"/assets/episode-21.jpg",instruction:"Намалюй Алісу, яка виступає перед судом і спокійно розповідає, що бачила."},
+  {id:"bill",name:"Білль-ящірка",icon:"🦎",image:"/assets/lizard.png",instruction:"Знайди або намалюй Білля-ящірку серед свідків. Додай драбину чи іншу деталь, що нагадує його невдалий спуск у димар."},
+  {id:"hatter",name:"Капелюшник",icon:"🎩",image:"/assets/hat.png",instruction:"Намалюй Капелюшника як свідка: додай його великий капелюх, чашку або розгублену відповідь Королю."},
+  {id:"march_hare",name:"Березневий Заєць",icon:"🐇",image:"/assets/rabbit.png",instruction:"Намалюй Березневого Зайця на місці свідка. Додай чашку з чаювання або його кумедну спробу відповідати судді."},
+  {id:"dormouse",name:"Соня",icon:"🐭",image:"/assets/dormouse.png",instruction:"Намалюй Соню серед свідків: вона може дрімати просто під час запитань або прокинутися від галасу в залі."},
+  {id:"cheshire_cat",name:"Чеширський Кіт",icon:"😺",image:"/assets/cat.png",instruction:"Намалюй Чеширського Кота, що з’являється у судовій залі — або залишає по собі лише загадкову усмішку."}
+];
+
+async function ensureCourtAssignment(participant) {
+  if (Number(participant.current_episode) < 12) return participant;
+  const flags = {...(participant.story_flags || {})};
+  const existing = flags.courtAssignment;
+  if (existing && courtAssignments.some(item => item.id === existing.id)) return participant;
+  const assignment = courtAssignments[crypto.randomInt(courtAssignments.length)];
+  flags.courtAssignment = {id:assignment.id, assignedAt:new Date().toISOString()};
+  await pool.query("UPDATE participants SET story_flags=$2,updated_at=NOW() WHERE telegram_id=$1",
+    [participant.telegram_id,JSON.stringify(flags)]);
+  return {...participant,story_flags:flags};
+}
+
 const routeNames = { key: "Шлях таємниць", mushroom: "Зачарований сад", bottle: "Світ змін" };
 const validRoutes = new Set(Object.keys(routeNames));
 
@@ -200,7 +230,7 @@ async function migrateProgressToTwelve(p) {
   return {...p,current_episode:firstUnfinished,current_route:route,route_history:history,choices,story_flags:flags,completed_tasks:completed};
 }
 
-function taskForEpisode(ep, route, choices = {}) {
+function taskForEpisode(ep, route, choices = {}, storyFlags = {}) {
   const routeCondition = {
     key:"Додай до роботи мотив прихованого проходу, таємного місця або загадкового знака.",
     mushroom:"Додай природну деталь: рослину, гриб або маленького мешканця лісу.",
@@ -212,6 +242,12 @@ function taskForEpisode(ep, route, choices = {}) {
     if (!attribute) return null;
     return { number:ep.task, attribute:attribute[1], title:attribute[1], instruction:attribute[2],
       condition:`Обери ілюстрацію з будь-якої розмальовки. Шляхова умова: ${routeCondition}`, common:false };
+  }
+  if (ep.id === 12) {
+    const selected = courtAssignments.find(item => item.id === storyFlags.courtAssignment?.id);
+    if (!selected) return null;
+    return {number:ep.task,title:`Жереб суду: ${selected.name}`,instruction:selected.instruction,
+      courtAssignment:selected,condition:"Знайди відповідну сторінку у своїй розмальовці або створи власну сцену суду."};
   }
   if (ep.type === "staticTask") {
     const options = staticTasks[ep.id] || {};
@@ -236,6 +272,7 @@ app.get("/api/me", auth, async (req,res) => {
     await ensureParticipant(req.user);
     let p = await getParticipant(req.user.id);
     p = await migrateProgressToTwelve(p);
+    p = await ensureCourtAssignment(p);
     const routeByAttribute = {key:"key",door:"mushroom",keyhole:"bottle",caterpillar:"key",mushroom:"mushroom",hookah:"bottle"};
     let currentRoute = p.current_route;
     let routeHistory = Array.isArray(p.route_history) ? [...p.route_history] : [];
@@ -251,7 +288,7 @@ app.get("/api/me", auth, async (req,res) => {
       episodes:episodes.map(e=>({...e,
         story:challengeData[e.id]?.story || "",
         attributes:challengeData[e.id]?.attributes.map(([key,label,instruction])=>({key,label,instruction})) || null,
-        task:taskForEpisode(e,currentRoute,p.choices || {})
+        task:taskForEpisode(e,currentRoute,p.choices || {},p.story_flags || {})
       })),
       routeNames });
   } catch(e) { console.error(e); res.status(500).json({error:"Помилка завантаження профілю"}); }
@@ -296,7 +333,7 @@ app.post("/api/complete-task", auth, async (req,res) => {
     if (Number(episodeId) > p.current_episode) return res.status(409).json({error:"Спочатку пройди попередні епізоди"});
     if (challengeData[ep.id] && !challengeData[ep.id].attributes.some(([key]) => key === p.choices?.[String(ep.id)]))
       return res.status(409).json({error:"Спочатку обери атрибут для цього завдання"});
-    if (ep.type === "staticTask" && !taskForEpisode(ep,p.current_route,p.choices || {}))
+    if (ep.type === "staticTask" && !taskForEpisode(ep,p.current_route,p.choices || {},p.story_flags || {}))
       return res.status(409).json({error:"Не вдалося визначити завдання за попереднім вибором"});
     const completed = Array.isArray(p.completed_tasks) ? [...p.completed_tasks] : [];
     if (!completed.includes(ep.task)) completed.push(ep.task);
@@ -308,6 +345,7 @@ app.post("/api/complete-task", auth, async (req,res) => {
     );
     await pool.query("UPDATE participants SET completed_tasks=$2, current_episode=GREATEST(current_episode,$3), updated_at=NOW() WHERE telegram_id=$1",
       [req.user.id, JSON.stringify(completed), Math.min(Number(episodeId)+1,12)]);
+    if (Number(episodeId) === 11) await ensureCourtAssignment({...p,current_episode:12});
     res.json({ok:true, completedTasks:completed, nextEpisode:Math.min(Number(episodeId)+1,12)});
   } catch(e) { console.error(e); res.status(500).json({error:"Не вдалося зберегти роботу"}); }
 });

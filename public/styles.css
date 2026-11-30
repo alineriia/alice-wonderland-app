@@ -20,3 +20,4 @@ footer{text-align:center;color:var(--muted);font:12px Arial,sans-serif;padding:2
 @media(max-width:420px){.app{padding:12px}.route-grid{gap:6px}.route{padding:10px 4px}.route strong{font-size:12px}.profile{align-items:flex-start}}
 
 .story-bridge{margin:14px 0;background:rgba(241,233,217,.78);border-left:3px solid #9a7ba3;font-size:14px;line-height:1.55}
+.court-draw{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(255,253,248,.78);text-align:center}.court-draw-label{font:600 11px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.court-draw-person{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0;font-size:21px}.court-draw-person img{width:62px;height:62px;object-fit:contain;border-radius:10px}.court-draw-person span{font-size:42px;line-height:1}.court-draw p{margin:7px 0 0;color:var(--muted);line-height:1.5}

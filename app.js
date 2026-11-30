@@ -81,6 +81,7 @@ function render(){
   } else if(ep.type==="staticTask"){
     const task=ep.task, done=completed(task?.number);
     if(task?.bridge) html+=`<div class="notice story-bridge">${esc(task.bridge)}</div>`;
+    if(task?.courtAssignment){const draw=task.courtAssignment;html+=`<div class="court-draw"><div class="court-draw-label">Тобі випав персонаж суду</div><div class="court-draw-person">${draw.image?`<img src="${esc(draw.image)}" alt="">`:`<span>${esc(draw.icon||"🎭")}</span>`}<strong>${esc(draw.name)}</strong></div><p>Намалюй цього героя або знайди сторінку з ним у своїй розмальовці.</p></div>`;}
     if(task) html+=`<div class="task-box"><div><span class="task-number">${task.number}</span><strong>Творча робота №${task.number}: ${esc(task.title)}</strong></div><p>${esc(task.instruction)}</p><p><strong>Умова:</strong> ${esc(task.condition||"Обери відповідну ілюстрацію зі своєї колекції.")}</p></div>`;
     if(done) html+=`<div class="notice success">Цю роботу вже позначено як виконану.</div>`;
     else html+=`<label class="muted">Посилання на фото роботи (необов'язково)</label><input id="imageUrl" placeholder="https://…"><label class="muted">Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Наприклад, назва розмальовки або примітка"></textarea><button onclick="completeTask(${ep.id})">Позначити роботу виконаною</button>`;
