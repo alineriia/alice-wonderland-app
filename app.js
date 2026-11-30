@@ -112,7 +112,7 @@ function choiceMarkup(ep){
   return `<div class="choice-list">${list.map(([v,t,d])=>`<button class="choice" onclick="selectChoice('${v}',this)"><strong>${t}</strong><span>${d}</span></button>`).join("")}</div>`;
 }
 function attributeMarkup(ep){
-  return `<div class="choice-list">${(ep.attributes||[]).map(a=>{const image=attributeImages[a.key];const label=image?a.label.replace(/^[^\p{L}]+/u,"").trim():a.label;return `<button class="choice" onclick="selectChoice('${a.key}',this)">${image?`<img class="attribute-image" src="${image}" alt="">`:""}<strong>${esc(label)}</strong></button>`}).join("")}</div>`;
+  return `<div class="choice-list attribute-options">${(ep.attributes||[]).map(a=>{const image=attributeImages[a.key];const emoji=a.label.match(/^\s*([^\p{L}\p{N}\s]+)\s*/u)?.[1]||"✨";const label=a.label.replace(/^[^\p{L}]+/u,"").trim();return `<button class="choice attribute-choice" onclick="selectChoice('${a.key}',this)"><span class="attribute-visual">${image?`<img src="${image}" alt="">`:`<span class="attribute-emoji">${emoji}</span>`}</span><strong>${esc(label)}</strong></button>`}).join("")}</div>`;
 }
 function selectChoice(value,el){
   selectedChoice=value;
