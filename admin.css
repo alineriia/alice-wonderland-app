@@ -2,7 +2,7 @@
 .admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .admin-toolbar .refresh{width:auto;margin:0;white-space:nowrap}
 .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fffdf8}
-table{border-collapse:separate;border-spacing:0;width:100%;min-width:1150px;font:13px Arial,sans-serif}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:620px;font:13px Arial,sans-serif}
 th,td{padding:11px 10px;text-align:left;vertical-align:top;border-bottom:1px solid #eee2d2;border-right:1px solid #f0e6d9;max-width:190px}
 th{position:sticky;top:0;background:#efe5d6;color:#58465d;font-weight:700;z-index:1}
 td{line-height:1.45}tr:last-child td{border-bottom:0}td:first-child{font-weight:700;min-width:155px}
