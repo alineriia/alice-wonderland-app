@@ -21,7 +21,7 @@ const episodes = [
   { id:1, title:"Запізнілий гість", type:"task", task:1, story:"У Дивокраї час поводиться дивно. Пригода починається з таємничого поспіху й першої знахідки.", taskTitle:"Час пригод", common:true,
     instruction:"Знайди й розфарбуй ілюстрацію з годинником, годинниковим механізмом, твариною або персонажем, який кудись поспішає, чи дорогою в невідоме.",
     condition:"На ілюстрації має бути хоча б один символ часу, поспіху або початку подорожі." },
-  { id:2, title:"Відчинені дверцята", type:"story", story:"Твій вибір у попередньому епізоді вже визначив напрямок пригоди. Відчини дверцята й подивися, що чекає по той бік." },
+  { id:2, title:"Випробування шляху", type:"branchTask", story:"Твій вибір у попередньому епізоді вже визначив напрямок пригоди. Подивися, що чекає по той бік дверцят." },
   { id:3, title:"Перший секрет", type:"task", task:2, taskTitle:"Перший секрет", variants:{
     key:["Таємничий прохід","Знайди двері, ключ, замок, ворота або приховану кімнату. На ілюстрації має бути елемент, пов'язаний із входом або відкриванням."],
     mushroom:["Грибна таємниця","Знайди гриби, лісову галявину, незвичайні рослини або лісових мешканців. На зображенні має бути гриб або виразний природний мотив."],
@@ -203,11 +203,17 @@ app.get("/api/me", auth, async (req,res) => {
       door:"Маленькі дверцята відчинилися, і за ними розкинувся чарівний сад із дивовижними рослинами.",
       keyhole:"Зазирнувши крізь замкову щілину, ти побачила світ, де змінюються розміри, час і звичні правила."
     };
+    const routeTasks = {
+      key:{title:"Секретний прохід",instruction:"Знайди у своїй колекції розмальовку з дверима, ключем або прихованим входом. Обери місце, крізь яке могла б початися твоя пригода."},
+      mushroom:{title:"Стежка за дверцятами",instruction:"Знайди розмальовку із садом, квітами, деревами чи маленькими мешканцями природи. Уяви, що одна з деталей веде до чарівного лісу."},
+      bottle:{title:"Світ крізь замкову щілину",instruction:"Знайди предмет або персонажа, який здається маленьким, але приховує великий світ. Обери сцену, де змінюються пропорції, час або звичні правила."}
+    };
     res.json({ user: { id: p.telegram_id, first_name: p.first_name, username: p.username },
       progress: { currentEpisode: p.current_episode, currentRoute, routeHistory,
         choices: p.choices, storyFlags: p.story_flags, completedTasks: p.completed_tasks },
       episodes: episodes.map(e => ({...e, story: e.id === 2 ? (routeStories[firstAttribute] || e.story) : (challengeData[e.id]?.story || e.story),
         attributes: challengeData[e.id]?.attributes.map(([key,label,instruction])=>({key,label,instruction})) || null,
+        branchTask: e.id === 2 ? (routeTasks[currentRoute || "key"] || null) : null,
         task: taskForEpisode(e, currentRoute, p.choices?.[String(e.id)])})),
       routeNames });
   } catch(e) { console.error(e); res.status(500).json({error:"Помилка завантаження профілю"}); }
@@ -306,7 +312,7 @@ app.post("/api/admin/submissions/:id/status", auth, async (req,res) => {
 app.post("/api/advance", auth, async (req,res) => {
   const { episodeId } = req.body || {};
   const ep = episodes.find(e => e.id === Number(episodeId));
-  if (!ep || !["story","ending"].includes(ep.type)) return res.status(400).json({error:"Цей епізод не можна пропустити"});
+  if (!ep || !["story","ending","branchTask"].includes(ep.type)) return res.status(400).json({error:"Цей епізод не можна пропустити"});
   try {
     await ensureParticipant(req.user);
     const p = await getParticipant(req.user.id);
