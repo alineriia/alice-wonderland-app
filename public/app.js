@@ -12,7 +12,8 @@ const routeLabels = {key:"🗝️ Золотий ключик",mushroom:"🍄 Ч
 const attributeImages = {
   key:"/assets/golden-key.png",door:"/assets/little-door.png",keyhole:"/assets/keyhole.png",
   caterpillar:"/assets/caterpillar.png",mushroom:"/assets/mushroom-icon.png",
-  smoke:"/assets/smoke-rings.png",hookah:"/assets/hookah.png"
+  smoke:"/assets/smoke-rings.png",hookah:"/assets/hookah.png",
+  bottle:"/assets/bottle.png",cake:"/assets/cake.png",label:"/assets/label.png"
 };
 const episodeIllustrations = {
   1:"/assets/alice-peeking-rabbit-running.jpg",3:"/assets/episode-03.jpg",5:"/assets/episode-05.jpg",
