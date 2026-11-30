@@ -9,6 +9,13 @@ let state = null;
 let selectedChoice = null;
 let changingAttribute = false;
 const routeLabels = {key:"🗝️ Золотий ключик",mushroom:"🍄 Чарівний гриб",bottle:"🧪 Пляшечка"};
+const attributeImages = {key:"/assets/golden-key.png",door:"/assets/little-door.png",keyhole:"/assets/keyhole.png"};
+const episodeIllustrations = {
+  1:"/assets/alice-peeking-rabbit-running.jpg",3:"/assets/episode-03.jpg",5:"/assets/episode-05.jpg",
+  7:"/assets/episode-07.jpg",9:"/assets/episode-09.jpg",11:"/assets/episode-11.jpg",
+  13:"/assets/episode-13.jpg",15:"/assets/episode-15.jpg",17:"/assets/episode-17.jpg",
+  19:"/assets/episode-19.jpg",21:"/assets/episode-21.jpg",23:"/assets/episode-23.jpg"
+};
 
 async function api(url, options={}) {
   const res = await fetch(url,{...options,headers:{...headers,...(options.headers||{})}});
@@ -28,6 +35,7 @@ function render(){
   renderProfile();
   const ep=currentEpisode(), root=document.getElementById("content");
   let html=`<section class="card"><div class="episode-no">Епізод ${ep.id} із 24</div><h2>${esc(ep.title)}</h2><div class="story">${esc(ep.story||"")}</div>`;
+  if(episodeIllustrations[ep.id]) html+=`<figure class="episode-illustration"><img src="${episodeIllustrations[ep.id]}" alt="Ілюстрація епізоду «${esc(ep.title)}»"></figure>`;
   if(ep.type==="task"){
     const task=ep.task;
     if(!task || changingAttribute){
@@ -95,7 +103,7 @@ function choiceMarkup(ep){
   return `<div class="choice-list">${list.map(([v,t,d])=>`<button class="choice" onclick="selectChoice('${v}',this)"><strong>${t}</strong><span>${d}</span></button>`).join("")}</div>`;
 }
 function attributeMarkup(ep){
-  return `<div class="choice-list">${(ep.attributes||[]).map(a=>`<button class="choice" onclick="selectChoice('${a.key}',this)"><strong>${esc(a.label)}</strong><span>${esc(a.instruction)}</span></button>`).join("")}</div>`;
+  return `<div class="choice-list">${(ep.attributes||[]).map(a=>`<button class="choice" onclick="selectChoice('${a.key}',this)">${attributeImages[a.key]?`<img class="attribute-image" src="${attributeImages[a.key]}" alt="">`:""}<strong>${esc(a.label)}</strong></button>`).join("")}</div>`;
 }
 function selectChoice(value,el){
   selectedChoice=value;
