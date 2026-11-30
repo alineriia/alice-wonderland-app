@@ -9,7 +9,11 @@ let state = null;
 let selectedChoice = null;
 let changingAttribute = false;
 const routeLabels = {key:"🗝️ Золотий ключик",mushroom:"🍄 Чарівний гриб",bottle:"🧪 Пляшечка"};
-const attributeImages = {key:"/assets/golden-key.png",door:"/assets/little-door.png",keyhole:"/assets/keyhole.png"};
+const attributeImages = {
+  key:"/assets/golden-key.png",door:"/assets/little-door.png",keyhole:"/assets/keyhole.png",
+  caterpillar:"/assets/caterpillar.png",mushroom:"/assets/mushroom-icon.png",
+  smoke:"/assets/smoke-rings.png",hookah:"/assets/hookah.png"
+};
 const episodeIllustrations = {
   1:"/assets/alice-peeking-rabbit-running.jpg",3:"/assets/episode-03.jpg",5:"/assets/episode-05.jpg",
   7:"/assets/episode-07.jpg",9:"/assets/episode-09.jpg",11:"/assets/episode-11.jpg",
@@ -53,6 +57,10 @@ function render(){
     html+=`<div class="notice">Обери один варіант. Твій вибір буде збережено в особистій історії.</div>`;
     html+=choiceMarkup(ep);
     html+=`<button id="saveChoice" onclick="saveChoice(${ep.id})" disabled>Підтвердити вибір</button>`;
+  } else if(ep.type==="branchTask"){
+    const task=ep.branchTask;
+    html+=`<div class="task-box"><div><strong>Твоє завдання: ${esc(task?.title||"Випробування шляху")}</strong></div><p>${esc(task?.instruction||"Прочитай підказку свого маршруту й вирушай далі.")}</p></div>`;
+    html+=`<button onclick="advanceStory(${ep.id})">Завдання виконано — далі</button>`;
   } else if(ep.type==="ending"){
     html+=`<div class="notice success">Ти пройшов(ла) всі 12 творчих робіт. Твоя пригода завершена!</div><p><strong>Твій маршрут:</strong> ${esc(routeLabels[state.progress.currentRoute]||"Змішаний маршрут")}</p><p><strong>Вибори:</strong> ${Object.keys(state.progress.choices||{}).length}</p>`;
   } else {
@@ -103,7 +111,7 @@ function choiceMarkup(ep){
   return `<div class="choice-list">${list.map(([v,t,d])=>`<button class="choice" onclick="selectChoice('${v}',this)"><strong>${t}</strong><span>${d}</span></button>`).join("")}</div>`;
 }
 function attributeMarkup(ep){
-  return `<div class="choice-list">${(ep.attributes||[]).map(a=>`<button class="choice" onclick="selectChoice('${a.key}',this)">${attributeImages[a.key]?`<img class="attribute-image" src="${attributeImages[a.key]}" alt="">`:""}<strong>${esc(a.label)}</strong></button>`).join("")}</div>`;
+  return `<div class="choice-list">${(ep.attributes||[]).map(a=>{const image=attributeImages[a.key];const label=image?a.label.replace(/^[^\p{L}]+/u,"").trim():a.label;return `<button class="choice" onclick="selectChoice('${a.key}',this)">${image?`<img class="attribute-image" src="${image}" alt="">`:""}<strong>${esc(label)}</strong></button>`}).join("")}</div>`;
 }
 function selectChoice(value,el){
   selectedChoice=value;
