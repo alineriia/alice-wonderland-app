@@ -6,7 +6,8 @@ const devAdmin = new URLSearchParams(location.search).get("dev");
 if (devAdmin) adminHeaders["X-Dev-User"] = devAdmin;
 
 let allParticipants = [];
-const labels = {key:"🗝️ Золотий ключик",mushroom:"🍄 Чарівний гриб",bottle:"🧪 Пляшечка"};
+const labels = {key:"Шлях таємниць",mushroom:"Зачарований сад",bottle:"Світ змін"};
+const routeChoiceLabels = {key:"Шлях Золотого Ключика",door:"Шлях до Зачарованого саду",keyhole:"Світ крізь замкову щілину",caterpillar:"Шлях Гусені",mushroom:"Шлях Чарівного гриба",hookah:"Шлях Димових кілець"};
 const attributeLabels = {
   "1:key":"🗝️ Золотий ключик","1:door":"🚪 Маленькі дверцята","1:keyhole":"🔒 Замкова щілина",
   "3:dodo":"🦤 Додо","3:race":"🏁 Безглузда гонка","3:thimble":"🪡 Наперсток",
@@ -35,7 +36,8 @@ function renderRows(list){
   body.innerHTML=list.map(p=>{
     const name=[p.first_name,p.last_name].filter(Boolean).join(" ")||p.username||"Без імені";
     const done=Array.isArray(p.completed_tasks)?p.completed_tasks.length:0;
-    const route=p.current_route?labels[p.current_route]||p.current_route:"Ще не обрано";
+    const routeChoice=p.choices?.["5"]||p.choices?.["1"];
+    const route=routeChoiceLabels[routeChoice]||(p.current_route?labels[p.current_route]||p.current_route:"Ще не обрано");
     return `<tr>
       <td>${safe(name)}<br><span class="muted">@${safe(p.username||"—")} · ID ${safe(p.telegram_id)}</span></td>
       <td>${Math.min(Number(p.current_episode)||1,12)}/12</td>

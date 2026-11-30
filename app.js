@@ -8,7 +8,16 @@ if (devId) headers["X-Dev-User"] = devId;
 let state = null;
 let selectedChoice = null;
 let changingAttribute = false;
-const routeLabels = {key:"🗝️ Золотий ключик",mushroom:"🍄 Чарівний гриб",bottle:"🧪 Пляшечка"};
+const routeLabels = {key:"Шлях таємниць",mushroom:"Зачарований сад",bottle:"Світ змін"};
+const routeChoiceLabels = {
+  key:"Шлях Золотого Ключика",door:"Шлях до Зачарованого саду",keyhole:"Світ крізь замкову щілину",
+  caterpillar:"Шлях Гусені",mushroom:"Шлях Чарівного гриба",hookah:"Шлях Димових кілець"
+};
+function currentRouteLabel(){
+  const choices=state.progress.choices||{};
+  const latest=choices["5"]||choices["1"];
+  return routeChoiceLabels[latest]||routeLabels[state.progress.currentRoute]||"ще не обрано";
+}
 const attributeImages = {
   key:"/assets/golden-key.png",door:"/assets/little-door.png",keyhole:"/assets/keyhole.png",
   caterpillar:"/assets/caterpillar.png",mushroom:"/assets/mushroom-icon.png",
@@ -46,7 +55,7 @@ function completed(n){return (state.progress.completedTasks||[]).includes(n);}
 function renderProfile(){
   const el=document.getElementById("profile");el.classList.remove("hidden");
   const count=(state.progress.completedTasks||[]).length;
-  el.innerHTML=`<div><strong>${esc(state.user.first_name||"Мандрівник")}</strong><div class="muted">${state.progress.currentRoute?routeLabels[state.progress.currentRoute]:"Маршрут ще не обрано"}</div></div><div style="min-width:115px;text-align:right"><strong>${count}/12</strong><div class="muted">творчих робіт</div><div class="progress"><span style="width:${count/12*100}%"></span></div></div>`;
+  el.innerHTML=`<div><strong>${esc(state.user.first_name||"Мандрівник")}</strong><div class="muted">${state.progress.currentRoute?esc(currentRouteLabel()):"Маршрут ще не обрано"}</div></div><div style="min-width:115px;text-align:right"><strong>${count}/12</strong><div class="muted">творчих робіт</div><div class="progress"><span style="width:${count/12*100}%"></span></div></div>`;
 }
 function render(){
   renderProfile();
@@ -71,12 +80,13 @@ function render(){
     }
   } else if(ep.type==="staticTask"){
     const task=ep.task, done=completed(task?.number);
+    if(task?.bridge) html+=`<div class="notice story-bridge">${esc(task.bridge)}</div>`;
     if(task) html+=`<div class="task-box"><div><span class="task-number">${task.number}</span><strong>Творча робота №${task.number}: ${esc(task.title)}</strong></div><p>${esc(task.instruction)}</p><p><strong>Умова:</strong> ${esc(task.condition||"Обери відповідну ілюстрацію зі своєї колекції.")}</p></div>`;
     if(done) html+=`<div class="notice success">Цю роботу вже позначено як виконану.</div>`;
     else html+=`<label class="muted">Посилання на фото роботи (необов'язково)</label><input id="imageUrl" placeholder="https://…"><label class="muted">Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Наприклад, назва розмальовки або примітка"></textarea><button onclick="completeTask(${ep.id})">Позначити роботу виконаною</button>`;
     if(ep.id===12 && done) html+=`<div class="notice success">Ти завершила всі 12 творчих робіт і дійшла до фіналу пригоди.</div>`;
   }
-  html+=`</section><section class="card"><h3>Твій прогрес</h3><div class="muted">Епізод ${ep.id}/${total} · Виконано ${count}/12 робіт</div><div class="progress"><span style="width:${count/12*100}%"></span></div><p class="muted">Маршрут: ${esc(routeLabels[state.progress.currentRoute]||"ще не обрано")}</p></section>`;
+  html+=`</section><section class="card"><h3>Твій прогрес</h3><div class="muted">Епізод ${ep.id}/${total} · Виконано ${count}/12 робіт</div><div class="progress"><span style="width:${count/12*100}%"></span></div><p class="muted">Маршрут: ${esc(currentRouteLabel())}</p></section>`;
   root.innerHTML=html;
 }
 
