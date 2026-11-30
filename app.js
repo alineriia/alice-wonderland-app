@@ -13,13 +13,25 @@ const attributeImages = {
   key:"/assets/golden-key.png",door:"/assets/little-door.png",keyhole:"/assets/keyhole.png",
   caterpillar:"/assets/caterpillar.png",mushroom:"/assets/mushroom-icon.png",
   smoke:"/assets/smoke-rings.png",hookah:"/assets/hookah.png",
-  bottle:"/assets/bottle.png",cake:"/assets/cake.png",label:"/assets/label.png"
+  bottle:"/assets/bottle.png",cake:"/assets/cake.png",label:"/assets/label.png",
+  rabbit:"/assets/rabbit.png",clock:"/assets/clock.png",gloves:"/assets/gloves.png",fan:"/assets/fan.png",
+  cat:"/assets/cat.png",smile:"/assets/smile.png",branches:"/assets/branches.png",
+  teapot:"/assets/teapot.png",cups:"/assets/cups.png",saucers:"/assets/saucers.png",hat:"/assets/hat.png",
+  dormouse:"/assets/dormouse.png",spoon:"/assets/spoon.png",sugar:"/assets/sugar.png",crumbs:"/assets/crumbs.png",
+  white_rose:"/assets/white_rose.png",red_rose:"/assets/red_rose.png",brush:"/assets/brush.png",paint:"/assets/paint.png",
+  cards:"/assets/cards.png",playing_cards:"/assets/cards.png",suits:"/assets/suits.png",soldiers:"/assets/soldiers.png",crown:"/assets/crown.png",
+  flamingo:"/assets/flamingo.png",hedgehog:"/assets/hedgehog.png",mallet:"/assets/mallet.png",gate:"/assets/gate.png",
+  scroll:"/assets/scroll.png",throne:"/assets/throne.png",crest:"/assets/crest.png",witnesses:"/assets/witnesses.png",
+  rabbit_hole:"/assets/rabbit_hole.png",garden:"/assets/garden.png",
+  tears:"/assets/tears.png",mouse:"/assets/mouse.png",bird:"/assets/bird.png",
+  dodo:"/assets/dodo.png",race:"/assets/race.png",thimble:"/assets/thimble.png",lizard:"/assets/lizard.png",
+  mock_turtle:"/assets/mock_turtle.png",gryphon:"/assets/gryphon.png",school:"/assets/school.png",knave:"/assets/cards.png"
 };
 const episodeIllustrations = {
-  1:"/assets/alice-peeking-rabbit-running.jpg",3:"/assets/episode-03.jpg",5:"/assets/episode-05.jpg",
-  7:"/assets/episode-07.jpg",9:"/assets/episode-09.jpg",11:"/assets/episode-11.jpg",
-  13:"/assets/episode-13.jpg",15:"/assets/episode-15.jpg",17:"/assets/episode-17.jpg",
-  19:"/assets/episode-19.jpg",21:"/assets/episode-21.jpg",23:"/assets/episode-23.jpg"
+  1:"/assets/alice-peeking-rabbit-running.jpg",
+  5:"/assets/episode-03.jpg",
+  7:"/assets/episode-11.jpg",
+  11:"/assets/episode-21.jpg"
 };
 
 async function api(url, options={}) {
@@ -39,12 +51,15 @@ function renderProfile(){
 function render(){
   renderProfile();
   const ep=currentEpisode(), root=document.getElementById("content");
-  let html=`<section class="card"><div class="episode-no">Епізод ${ep.id} із 24</div><h2>${esc(ep.title)}</h2><div class="story">${esc(ep.story||"")}</div>`;
-  if(episodeIllustrations[ep.id]) html+=`<figure class="episode-illustration"><img src="${episodeIllustrations[ep.id]}" alt="Ілюстрація епізоду «${esc(ep.title)}»"></figure>`;
+  const total=state.episodes.length;
+  const count=(state.progress.completedTasks||[]).length;
+  let html=`<section class="card"><div class="episode-no">Епізод ${ep.id} із ${total}</div><h2>${esc(ep.title)}</h2>`;
+  if(ep.type==="task" && ep.story) html+=`<div class="story">${esc(ep.story)}</div>`;
+  if(ep.type==="task" && episodeIllustrations[ep.id]) html+=`<figure class="episode-illustration"><img src="${episodeIllustrations[ep.id]}" alt="Ілюстрація епізоду «${esc(ep.title)}»"></figure>`;
   if(ep.type==="task"){
     const task=ep.task;
     if(!task || changingAttribute){
-      html+=`<div class="notice">Обери один атрибут. Після підтвердження відкриється пов'язане з ним завдання.</div>`;
+      html+=`<div class="notice">Обери один атрибут. Після підтвердження відкриється завдання цього шляху.</div>`;
       html+=attributeMarkup(ep);
       html+=`<button id="saveChoice" onclick="saveChoice(${ep.id})" disabled>Підтвердити атрибут</button>`;
     } else {
@@ -54,63 +69,17 @@ function render(){
       if(done) html+=`<div class="notice success">Цю роботу вже позначено як виконану.</div>`;
       else html+=`<label class="muted">Посилання на фото роботи (необов'язково)</label><input id="imageUrl" placeholder="https://…"><label class="muted">Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Наприклад, назва розмальовки або примітка"></textarea><button onclick="completeTask(${ep.id})">Позначити роботу виконаною</button>`;
     }
-  } else if(ep.type==="choice" || ep.type==="routeChoice"){
-    html+=`<div class="notice">Обери один варіант. Твій вибір буде збережено в особистій історії.</div>`;
-    html+=choiceMarkup(ep);
-    html+=`<button id="saveChoice" onclick="saveChoice(${ep.id})" disabled>Підтвердити вибір</button>`;
-  } else if(ep.type==="branchTask"){
-    const task=ep.branchTask;
-    html+=`<div class="task-box"><div><strong>Твоє завдання: ${esc(task?.title||"Випробування шляху")}</strong></div><p>${esc(task?.instruction||"Прочитай підказку свого маршруту й вирушай далі.")}</p></div>`;
-    html+=`<button onclick="advanceStory(${ep.id})">Завдання виконано — далі</button>`;
-  } else if(ep.type==="ending"){
-    html+=`<div class="notice success">Ти пройшов(ла) всі 12 творчих робіт. Твоя пригода завершена!</div><p><strong>Твій маршрут:</strong> ${esc(routeLabels[state.progress.currentRoute]||"Змішаний маршрут")}</p><p><strong>Вибори:</strong> ${Object.keys(state.progress.choices||{}).length}</p>`;
-  } else {
-    html+=`<div class="notice">Цей епізод не потребує окремої розмальовки. Прочитай подію та переходь далі.</div><button onclick="advanceStory(${ep.id})">Продовжити пригоду</button>`;
+  } else if(ep.type==="staticTask"){
+    const task=ep.task, done=completed(task?.number);
+    if(task) html+=`<div class="task-box"><div><span class="task-number">${task.number}</span><strong>Творча робота №${task.number}: ${esc(task.title)}</strong></div><p>${esc(task.instruction)}</p><p><strong>Умова:</strong> ${esc(task.condition||"Обери відповідну ілюстрацію зі своєї колекції.")}</p></div>`;
+    if(done) html+=`<div class="notice success">Цю роботу вже позначено як виконану.</div>`;
+    else html+=`<label class="muted">Посилання на фото роботи (необов'язково)</label><input id="imageUrl" placeholder="https://…"><label class="muted">Коментар (необов'язково)</label><textarea id="note" rows="2" placeholder="Наприклад, назва розмальовки або примітка"></textarea><button onclick="completeTask(${ep.id})">Позначити роботу виконаною</button>`;
+    if(ep.id===12 && done) html+=`<div class="notice success">Ти завершила всі 12 творчих робіт і дійшла до фіналу пригоди.</div>`;
   }
-  html+=`</section><section class="card"><h3>Твій прогрес</h3><div class="muted">Епізод ${ep.id}/24 · Виконано ${state.progress.completedTasks.length}/12 робіт</div><div class="progress"><span style="width:${state.progress.completedTasks.length/12*100}%"></span></div><p class="muted">Маршрут: ${esc(routeLabels[state.progress.currentRoute]||"ще не обрано")}</p></section>`;
+  html+=`</section><section class="card"><h3>Твій прогрес</h3><div class="muted">Епізод ${ep.id}/${total} · Виконано ${count}/12 робіт</div><div class="progress"><span style="width:${count/12*100}%"></span></div><p class="muted">Маршрут: ${esc(routeLabels[state.progress.currentRoute]||"ще не обрано")}</p></section>`;
   root.innerHTML=html;
 }
-function choiceMarkup(ep){
-  const choices={
-    initialRoute:[
-      ["key","🗝️ Золотий ключик","Двері, замки, приховані місця та королівські таємниці."],
-      ["mushroom","🍄 Чарівний гриб","Лісові дива, гриби, рослини та перетворення."],
-      ["bottle","🧪 Пляшечка","Зміна розмірів, часу й незвичайні пропорції."]
-    ],
-    routeChange:[
-      ["key","🗝️ Шлях Ключика","Продовжити або обрати шлях дверей і таємних місць."],
-      ["mushroom","🍄 Шлях Гриба","Продовжити або обрати шлях лісових див."],
-      ["bottle","🧪 Шлях Пляшечки","Продовжити або обрати шлях змін і часу."]
-    ],
-    hallRoute:[
-      ["key","🗝️ Двері Ключика","Таємні покої та приховані проходи."],
-      ["mushroom","🍄 Двері Гриба","Забутий сад і дивовижні рослини."],
-      ["bottle","🧪 Двері Пляшечки","Зала відображень і незвичайний простір."]
-    ],
-    ally:[
-      ["guardian","Охоронець таємниці","Допомога в пошуку прихованих місць."],
-      ["nature","Мудрий мешканець лісу","Підказки про природу й перетворення."],
-      ["time","Мандрівник часу","Підказки про час і простір."]
-    ],
-    queenInvitation:[
-      ["accept","Прийняти запрошення","Увійти до палацу."],
-      ["decline","Відмовитися","Залишитися незалежним мандрівником."],
-      ["investigate","Дізнатися більше","Перевірити, чи не приховує лист пастку."]
-    ],
-    queenSide:[
-      ["queen","Підтримати Королеву","Отримати доступ до палацових таємниць."],
-      ["opposition","Допомогти противникам","Дізнатися про приховані плани."],
-      ["neutral","Залишитися осторонь","Зберегти свободу вибору."]
-    ],
-    ending:[
-      ["home","Повернутися додому","Завершити пригоду й повернутися у свій світ."],
-      ["wonderland","Залишитися в Дивокраї","Дізнатися останню таємницю цього світу."],
-      ["between","Знайти власний шлях","Поєднати два світи."]
-    ]
-  };
-  const list=choices[ep.choice]||[];
-  return `<div class="choice-list">${list.map(([v,t,d])=>`<button class="choice" onclick="selectChoice('${v}',this)"><strong>${t}</strong><span>${d}</span></button>`).join("")}</div>`;
-}
+
 function attributeMarkup(ep){
   return `<div class="choice-list attribute-options">${(ep.attributes||[]).map(a=>{const image=attributeImages[a.key];const emoji=a.label.match(/^\s*([^\p{L}\p{N}\s]+)\s*/u)?.[1]||"✨";const label=a.label.replace(/^[^\p{L}]+/u,"").trim();return `<button class="choice attribute-choice" onclick="selectChoice('${a.key}',this)"><span class="attribute-visual">${image?`<img src="${image}" alt="">`:`<span class="attribute-emoji">${emoji}</span>`}</span><strong>${esc(label)}</strong></button>`}).join("")}</div>`;
 }

@@ -18,101 +18,81 @@ const ADMIN_IDS = new Set((process.env.ADMIN_IDS || "").split(",").map(x => x.tr
 const ALLOW_DEV_AUTH = process.env.ALLOW_DEV_AUTH === "true";
 
 const episodes = [
-  { id:1, title:"Запізнілий гість", type:"task", task:1, story:"У Дивокраї час поводиться дивно. Пригода починається з таємничого поспіху й першої знахідки.", taskTitle:"Час пригод", common:true,
-    instruction:"Знайди й розфарбуй ілюстрацію з годинником, годинниковим механізмом, твариною або персонажем, який кудись поспішає, чи дорогою в невідоме.",
-    condition:"На ілюстрації має бути хоча б один символ часу, поспіху або початку подорожі." },
-  { id:2, title:"Випробування шляху", type:"branchTask", story:"Твій вибір у попередньому епізоді вже визначив напрямок пригоди. Подивися, що чекає по той бік дверцят." },
-  { id:3, title:"Перший секрет", type:"task", task:2, taskTitle:"Перший секрет", variants:{
-    key:["Таємничий прохід","Знайди двері, ключ, замок, ворота або приховану кімнату. На ілюстрації має бути елемент, пов'язаний із входом або відкриванням."],
-    mushroom:["Грибна таємниця","Знайди гриби, лісову галявину, незвичайні рослини або лісових мешканців. На зображенні має бути гриб або виразний природний мотив."],
-    bottle:["Магія перетворення","Знайди пляшечки, колби, дзеркала, незвичайні предмети або контраст великого й малого. Ілюстрація має передавати відчуття зміни."]
-  }},
-  { id:4, title:"Двері, яких не було", type:"story", story:"Обраний предмет відкриває перший секрет: приховані двері, дивну грибну галявину або простір, де змінюються пропорції." },
-  { id:5, title:"Світ навиворіт", type:"task", task:3, taskTitle:"Світ навиворіт", variants:{
-    key:["Таємна кімната","Знайди незвичайний інтер'єр: кімнату, бібліотеку, старовинний будинок, сходи, вікна або меблі."],
-    mushroom:["Дивовижна природа","Знайди великі квіти, фантастичні дерева, гриби або незвичайну рослинність."],
-    bottle:["Велике та маленьке","Знайди ілюстрацію з виразним контрастом розмірів: маленькі персонажі поруч із великими предметами, гігантські квіти або крихітні деталі."]
-  }},
-  { id:6, title:"Перехрестя Дивокраю", type:"routeChoice", story:"Три шляхи знову перетинаються. Можеш залишитися на своєму маршруті або змінити напрямок.", choice:"routeChange" },
-  { id:7, title:"Крилата магія", type:"task", task:4, taskTitle:"Крилата магія", variants:{
-    key:["Таємниці саду","Знайди метеликів, квіти або декоративні рослини, що могли б прикрашати чарівний сад."],
-    mushroom:["Мешканці лісу","Знайди метеликів, гусінь, жуків, равликів або інших маленьких мешканців природи."],
-    bottle:["Світ незвичайних створінь","Знайди фантастичних комах, крилатих істот або персонажів із незвичайними формами та розмірами."]
-  }},
-  { id:8, title:"Незвичайний провідник", type:"story", story:"Ти зустрічаєш загадкового провідника. Він залишає підказку, яка допоможе пройти наступне випробування." },
-  { id:9, title:"Загадковий супутник", type:"task", task:5, taskTitle:"Загадковий супутник", variants:{
-    key:["Охоронець таємниці","Знайди тварину, яка могла б охороняти скарб, сад або старовинний замок."],
-    mushroom:["Мешканець чарівного лісу","Знайди лісову тварину, фантастичну істоту або незвичайного мешканця природи."],
-    bottle:["Незвичайна зустріч","Знайди тварину чи персонажа з незвичайними пропорціями, формою або зовнішністю."]
-  }},
-  { id:10, title:"Великий вибір", type:"choice", story:"Три сили пропонують тобі допомогу. Обери, кому довіришся. Рішення вплине на підказку в наступному епізоді.", choice:"ally" },
-  { id:11, title:"Карта мандрівника", type:"task", task:6, taskTitle:"Карта мандрівника", variants:{
-    key:["Карта прихованих місць","Знайди карту, ключ, старовинний будинок, замок або загадкову архітектуру."],
-    mushroom:["Стежки чарівного лісу","Знайди лісову галявину, звивисту стежку, дерева, гриби або природний лабіринт."],
-    bottle:["Шлях крізь час","Знайди годинники, календарі, механізми, компаси або інші символи часу."]
-  }},
-  { id:12, title:"Зала трьох дверей", type:"routeChoice", story:"Усі шляхи приводять до спільної зали. Ти бачиш три двері. Обери, куди вирушиш далі.", choice:"hallRoute" },
-  { id:13, title:"Королівські землі", type:"task", task:7, taskTitle:"Королівський Дивокрай", common:true,
-    instruction:"Знайди й розфарбуй ілюстрацію з короною, трояндами, троном, королівським одягом, палацом, декоративними візерунками або шаховими фігурами.",
-    condition:"Додаткова умова залежить від твого маршруту: ключик — архітектурна деталь; гриб — квіти чи рослини; пляшечка — контраст форм або розмірів." },
-  { id:14, title:"Послання Королеви", type:"choice", story:"Ти отримуєш запрошення до палацу. Чи приймеш його, відмовишся або спробуєш дізнатися більше?", choice:"queenInvitation" },
-  { id:15, title:"Перед брамою", type:"task", task:8, taskTitle:"Перед брамою", variants:{
-    key:["Брама таємниць","Знайди ворота, двері, арки, замки або старовинні споруди."],
-    mushroom:["Чарівна природа","Знайди гриби, дерева, квіти, коріння або казкову галявину."],
-    bottle:["Незвичайний простір","Знайди дзеркала, сходи, вежі, лабіринти або предмети незвичайного розміру."]
-  }},
-  { id:16, title:"Чий бік обрати?", type:"choice", story:"У королівстві назріває конфлікт. Обери, чи підтримати Королеву, допомогти її противникам або залишитися осторонь.", choice:"queenSide" },
-  { id:17, title:"Таємниці палацу", type:"task", task:9, taskTitle:"Таємниці палацу", variants:{
-    key:["Приховані покої","Знайди інтер'єр: кімнати, сходи, меблі, двері, вікна або бібліотеку."],
-    mushroom:["Забутий королівський сад","Знайди квіти, дерева, рослини, фонтани або природні візерунки."],
-    bottle:["Зала відображень","Знайди дзеркала, скло, кришталь, блискучі поверхні або незвичайні форми."]
-  }},
-  { id:18, title:"Несподівана зустріч", type:"story", story:"У палаці з'являється той, хто знає справжню історію королівства. Твої попередні рішення визначають, чи стане він союзником." },
-  { id:19, title:"Гра за правилами Дивокраю", type:"task", task:10, taskTitle:"Гра за правилами Дивокраю", variants:{
-    key:["Гра таємних знаків","Знайди карти, ключі, замки, скриньки, головоломки або настільні ігри."],
-    mushroom:["Гра лісових мешканців","Знайди фантастичних тварин, гриби, комах або незвичайні рослини."],
-    bottle:["Гра часу","Знайди годинники, календарі, механізми, шахи або предмети, що нагадують про час."]
-  }},
-  { id:20, title:"Остання загадка", type:"story", story:"Усі зібрані символи складаються в одну загадку. Ти можеш прийняти підказку або перевірити її." },
-  { id:21, title:"Шлях до замку", type:"task", task:11, taskTitle:"Шлях до Дивокраю", common:true,
-    instruction:"Знайди й розфарбуй ілюстрацію із замком, палацом, мостом, вежею, воротами, казковим містом або фантастичним будинком.",
-    condition:"Ключик — споруда з дверима чи прихованим входом; гриб — споруда серед природи; пляшечка — незвичайна перспектива або пропорції." },
-  { id:22, title:"Останній вибір", type:"choice", story:"Ти можеш повернутися додому, залишитися в Дивокраї або знайти власний шлях між двома світами.", choice:"ending" },
-  { id:23, title:"Остання таємниця", type:"task", task:12, taskTitle:"Мій Дивокрай", common:true,
-    instruction:"Знайди найфантастичнішу ілюстрацію у своїй колекції: незвичайні рослини, дивовижні тварини, казкова архітектура, чарівні предмети або фантастичний пейзаж.",
-    condition:"Ілюстрація має передавати відчуття світу, де можливо абсолютно все. За бажанням обери кольори, що нагадують твій перший маршрут." },
-  { id:24, title:"Пробудження", type:"ending", story:"Твоя подорож завершується. Фінал формується з першого предмета, змін маршрутів, союзників і останнього вибору." }
+  { id:1, title:"Кроляча нора", type:"task", task:1 },
+  { id:2, title:"Басейн сліз", type:"staticTask", task:2 },
+  { id:3, title:"Безглузда гонка", type:"task", task:3 },
+  { id:4, title:"Дім Білого Кролика", type:"staticTask", task:4 },
+  { id:5, title:"Порада Гусені", type:"task", task:5 },
+  { id:6, title:"Порося і перець", type:"staticTask", task:6 },
+  { id:7, title:"Божевільне чаювання", type:"task", task:7 },
+  { id:8, title:"Крокетний майданчик Королеви", type:"staticTask", task:8 },
+  { id:9, title:"Історія Черепахи Квазі", type:"task", task:9 },
+  { id:10, title:"Танець омарів", type:"staticTask", task:10 },
+  { id:11, title:"Хто вкрав пиріжки?", type:"task", task:11 },
+  { id:12, title:"Свідчення Аліси", type:"staticTask", task:12 }
 ];
 
-// Each coloring episode asks the participant to pick one story attribute first.
-// The selected key is stored in the existing participants.choices JSON field.
+// Six choice episodes follow the odd-numbered chapters. Each choice opens
+// one numbered creative task; the following even chapter gives one static
+// route task based on that choice. Only odd episodes show attribute cards.
 const challengeData = {
-  1:{story:"Ти опинилася у дивному коридорі. Навколо десятки дверей, але лише одна з них приховує шлях до Дивокраю. На підлозі лежить золотий ключик. Він ніби чекає, коли ти зробиш правильний вибір.",attributes:[
-    ["key","🗝️ Золотий ключик","Знайди розмальовку, на якій є щось, що може відкрити нові можливості."],
-    ["door","🚪 Маленькі дверцята","Знайди і розфарбуй щось, що приховує за собою цілий інший світ."],
-    ["keyhole","🔒 Замкова щілина","Знайди ілюстрацію з маленькою деталлю, крізь яку можна побачити щось велике або незвичайне."]]},
-  3:{story:"Перед тобою магічна гусінь. Вона сидить на величезному грибі й випускає химерні димові кільця. Гусінь запитує: «Хто ти сьогодні — і чи впевнена ти, що знаєш відповідь?»",attributes:[
-    ["caterpillar","🐛 Гусінь","Знайди персонажа, який перебуває на порозі великих змін."],["mushroom","🍄 Гриб","Знайди щось, що у твоїй розмальовці виглядає зовсім звичайним, але могло б мати чарівну силу."],["smoke","💨 Димові кільця","Знайди ілюстрацію з повторюваними формами, візерунками або незвичайними завитками."],["hookah","🪈 Кальян","Знайди предмет, який асоціюється з відпочинком, мріями або зануренням у власні думки."]]},
-  5:{story:"На столі стоїть маленька пляшечка. Поруч лежить тістечко. На одному написано «Випий мене», на іншому — «З'їж мене». Але ніхто не попередив, що станеться після вибору.",attributes:[
-    ["bottle","🧴 Пляшечка","Знайди щось маленьке, що здатне змінити настрій або атмосферу цілої сцени."],["cake","🍰 Тістечко","Знайди розмальовку з чимось настільки апетитним, що захотілося б порушити всі правила."],["label","🏷️ Етикетка","Знайди предмет, який має незвичайне призначення або приховує свою справжню сутність."]]},
-  7:{story:"Раптом повз тебе пробігає Білий Кролик. Він постійно дивиться на годинник, губить речі та повторює, що страшенно запізнюється. Здається, він знає більше, ніж хоче розповісти.",attributes:[
-    ["rabbit","🐇 Білий Кролик","Знайди персонажа, який явно кудись поспішає або намагається втекти від чогось."],["clock","⏱️ Годинник","Знайди сцену, у якій час ніби зупинився або втратив своє значення."],["gloves","🧤 Рукавички","Знайди щось, що персонаж міг би взяти із собою в дорогу, але без чого не обійтися."],["fan","🪭 Віяло","Знайди ілюстрацію, де є щось, що створює рух, вітер або змінює атмосферу."]]},
-  9:{story:"На гілці дерева з'являється Чеширський Кіт. Спочатку ти бачиш лише його усмішку, потім очі, а потім він знову зникає. «Не всі речі такі, якими здаються», — промовляє голос із порожнечі.",attributes:[
-    ["cat","😸 Чеширський Кіт","Знайди персонажа, який здається доброзичливим, але його справжні наміри залишаються загадкою."],["smile","😁 Усмішка","Знайди ілюстрацію, яка викликає усмішку, хоча її сюжет зовсім не веселий."],["branches","🌳 Гілки дерева","Знайди щось, що має багато шляхів, відгалужень або можливих напрямків розвитку."]]},
-  11:{story:"Ти потрапляєш на дивне чаювання. За столом усі говорять одночасно, чашки постійно змінюють місця, а час, здається, вирішив більше нікуди не рухатися. Тебе запрошують приєднатися.",attributes:[
-    ["teapot","🫖 Чайник","Знайди щось, що може об'єднати різних персонажів в одному місці."],["cups","☕ Чашки","Знайди три або більше предметів, які утворюють цікаву композицію."],["saucers","🍽️ Блюдця","Знайди щось, що зазвичай залишається непоміченим, але робить сцену завершеною."],["hat","🎩 Капелюх","Знайди персонажа з незвичайним образом або таким виглядом, який неможливо сплутати з іншим."]]},
-  13:{story:"За столом дрімає Соня. Вона постійно засинає посеред розмови, але іноді промовляє речі, які здаються дивно пророчими. Можливо, саме сон підкаже тобі наступний шлях.",attributes:[
-    ["dormouse","🐭 Соня","Знайди персонажа, який живе у власному світі мрій або фантазій."],["spoon","🥄 Чайна ложечка","Знайди маленький предмет, який у твоїй розмальовці має непропорційно велике значення."],["sugar","🍬 Цукорниця","Знайди щось солодке на вигляд, але з прихованим характером."],["crumbs","🍪 Крихти печива","Знайди сцену, у якій можна помітити багато дрібних деталей, що створюють цілісну історію."]]},
-  15:{story:"Ти потрапляєш до саду, де садівники в паніці перефарбовують троянди. Королева не терпить помилок, а кожна квітка повинна мати правильний колір. Але що станеться, якщо ти вирішиш порушити її правила?",attributes:[
-    ["white_rose","🌹 Білі троянди","Знайди щось світле, ніжне або тендітне, що може приховувати таємницю."],["red_rose","🌹 Червоні троянди","Знайди сцену, у якій колір може передавати сильні емоції або небезпеку."],["brush","🖌️ Пензлі","Знайди ілюстрацію, у якій хтось щось створює, змінює або перетворює."],["paint","🎨 Фарби","Знайди розмальовку з незвичайним поєднанням кольорів, яке ти зазвичай не обираєш."]]},
-  17:{story:"На дорозі з'являються карткові солдати. Вони марширують у невідомому напрямку й виконують накази своєї королеви. Кожна карта має своє місце, але чи можна змінити правила цієї гри?",attributes:[
-    ["cards","🃏 Гральні карти","Знайди сцену, де персонажі діють за правилами, які здаються безглуздими."],["suits","♠️ Масті","Знайди ілюстрацію, у якій є чотири або більше різних елементів, що добре поєднуються між собою."],["soldiers","🛡️ Карткові солдати","Знайди персонажів, які об'єдналися заради спільної мети."],["crown","👑 Корона","Знайди того, хто виглядає головним, але зовсім не обов'язково ним є."]]},
-  19:{story:"Королева запрошує тебе зіграти в крокет. Але замість звичайних ключок — фламінго, замість м'ячів — їжаки, а ворота постійно рухаються. Тут навіть проста гра перетворюється на справжнє випробування.",attributes:[
-    ["flamingo","🦩 Фламінго","Знайди щось із незвичайною формою, поставою або силуетом."],["hedgehog","🦔 Їжаки","Знайди персонажа, який зовні здається колючим або непривітним, але може мати добре серце."],["mallet","🏏 Крокетний молоток","Знайди предмет, який у твоїй розмальовці використовується зовсім не за своїм призначенням."],["gate","🚧 Ворота","Знайди сцену, у якій хтось стоїть перед важливим вибором або перешкодою."]]},
-  21:{story:"Ти опиняєшся в залі суду. Король намагається зберігати серйозний вигляд, королева вже готова винести вирок, а свідки плутаються у власних словах. Тобі доведеться знайти докази, перш ніж суд завершиться.",attributes:[
-    ["scroll","📜 Сувій","Знайди щось, що могло б розповісти історію або зберігати важливу таємницю."],["throne","🪑 Королівський трон","Знайди місце, яке виглядає як центр влади або головна точка цілої сцени."],["crest","🛡️ Герб","Знайди символ, який міг би представляти цілу родину, команду або спільноту."],["witnesses","👁️ Свідки","Знайди сцену, у якій хтось спостерігає за подіями, але не втручається."]]},
-  23:{story:"Ти знову бачиш кролячу нору. За нею — знайомий світ, але тепер ти вже не та, ким була на початку подорожі. У повітрі кружляють карти, а десь далеко чути цокання годинника. Час вирішити, куди ти хочеш потрапити.",attributes:[
-    ["rabbit_hole","🕳️ Кроликова нора","Знайди ілюстрацію, яка створює відчуття подорожі у невідоме."],["playing_cards","🃏 Карти","Знайди сцену, у якій усе може змінитися через один несподіваний поворот."],["clock","⏰ Годинник","Знайди щось, що символізує завершення одного етапу та початок іншого."],["garden","🌿 Чарівний сад","Знайди місце, у яке хотілося б повернутися після довгої пригоди."]]}
+  1:{story:"Сидячи біля сестри, Аліса помічає Білого Кролика з годинником і біжить за ним. У великому залі вона знаходить маленькі дверцята до саду та золотий ключик. Обери знак свого першого шляху.",attributes:[
+    ["key","🗝️ Золотий ключик","Знайди у своїй розмальовці ключ, замок або іншу річ, що може відчинити прихований шлях."],
+    ["door","🚪 Маленькі дверцята","Обери ілюстрацію з дверима, аркою чи входом до місця, яке ховає цілий світ."],
+    ["keyhole","🔒 Замкова щілина","Знайди маленьку деталь або отвір, крізь який можна уявити великий незвіданий світ."]] },
+  3:{story:"Вибравшись із басейну сліз, Аліса зустрічає Мишу та інших птахів. Додо влаштовує дивну гонку без старту й фінішу, а переможцям дарує наперсток. Обери, що запам’ятається тобі найбільше.",attributes:[
+    ["dodo","🦤 Додо","Знайди дивовижного птаха або персонажа, який міг би очолити незвичайну пригоду."],
+    ["race","🏁 Безглузда гонка","Обери сцену з рухом, колом або змаганням, у якому правила постійно змінюються."],
+    ["thimble","🪡 Наперсток","Знайди крихітний предмет, який у великій історії раптом стає важливою нагородою."]] },
+  5:{story:"Гусінь питає Алісу, хто вона така, а тоді розповідає про гриб, що змінює зріст. Його різні боки ведуть до різних можливостей. Обери знак нового напряму своєї пригоди.",attributes:[
+    ["caterpillar","🐛 Гусінь","Знайди персонажа, який змінюється або допомагає героїні краще зрозуміти себе."],
+    ["mushroom","🍄 Чарівний гриб","Обери рослину чи гриб, що може приховувати незвичайну силу."],
+    ["hookah","🪈 Димові кільця","Знайди завитки, візерунки або химерні форми, крізь які змінюється звичний світ."]] },
+  7:{story:"На столі без кінця триває чаювання. Капелюшник, Березневий Заєць і Соня сперечаються про час, загадки й чашки. Обери деталь цього безглуздого чаювання.",attributes:[
+    ["hat","🎩 Капелюх Капелюшника","Знайди незвичайний капелюх або предмет, який міг би розповісти про свого дивакуватого власника."],
+    ["dormouse","🐭 Соня","Обери сонного персонажа або героя, який засинає у найневідповідніший момент."],
+    ["teapot","🫖 Чайник і чашки","Знайди затишну композицію зі столом, посудом і кількома дрібними деталями."]] },
+  9:{story:"Грифон приводить Алісу до Черепахи Квазі. Та сумує за морем і розповідає про дивовижну школу, де предмети й уроки зовсім не такі, як удома. Обери, що стане темою твого завдання.",attributes:[
+    ["mock_turtle","🐢 Черепаха Квазі","Знайди морську істоту або персонажа, який приховує сумну чи незвичайну історію."],
+    ["gryphon","🦅 Грифон","Обери фантастичну істоту, що поєднує риси різних тварин."],
+    ["school","📚 Дивна школа","Знайди сцену з книжками, уроками чи навчанням, де правила можуть бути чарівними."]] },
+  11:{story:"У королівському суді з’ясовують, хто вкрав пиріжки. Свідки плутаються, Валет заперечує провину, а Королева вже вимагає вироку. Обери підказку, з якої почнеш власний пошук доказів.",attributes:[
+    ["cake","🥧 Пиріжки Королеви","Знайди апетитну страву або ласощі, через які могла б розгорітися ціла судова справа."],
+    ["knave","🃏 Валет із колоди","Обери карткового персонажа або героя, якого підозрюють у дивній пригоді."],
+    ["witnesses","👁️ Свідки","Знайди сцену, де хтось спостерігає за подіями й може знати більше, ніж говорить."]] }
+};
+
+const staticTasks = {
+  2:{
+    key:{title:"Пошук берега",instruction:"Уяви, що золотий ключик блиснув на дні басейну сліз. Знайди сцену з водою, берегом або маленькою річчю, яку треба врятувати."},
+    door:{title:"Стежка до сухого берега",instruction:"Маленькі дверцята привели до басейну. Знайди ілюстрацію з водоймою, птахами чи рослинами біля води."},
+    keyhole:{title:"Світ у краплині",instruction:"Крізь замкову щілину басейн здавався цілим морем. Знайди сцену, де маленька деталь змінює масштаб усього світу."}
+  },
+  4:{
+    dodo:{title:"Несподіваний гість у домі",instruction:"Після гонки шлях веде до дому Білого Кролика. Знайди персонажа, який опинився не у своєму місці або дивує господаря."},
+    race:{title:"Безлад у кролячому домі",instruction:"Передай рух і метушню: знайди сцену, у якій герой намагається вибратися з тісного чи дивного приміщення."},
+    thimble:{title:"Маленький Білль",instruction:"Знайди крихітного персонажа або предмет, що допомагає героїні вибратися з великої халепи."}
+  },
+  6:{
+    caterpillar:{title:"Дивна вечеря Герцогині",instruction:"Знайди сцену, де персонажі змінюються або поводяться неочікувано — наче немовля, що перетворилося на порося."},
+    mushroom:{title:"Перець і чаклунська кухня",instruction:"Обери ілюстрацію з кухнею, спеціями, рослинами або їжею, що створює справжній безлад."},
+    hookah:{title:"Кіт у клубах диму",instruction:"Знайди загадкового персонажа, який з’являється й зникає, або сцену з химерними завитками й димом."}
+  },
+  8:{
+    hat:{title:"Крокет за правилами Королеви",instruction:"Знайди сцену з незвичайним головним убором, дивною грою або персонажем, який прагне керувати всіма навколо."},
+    dormouse:{title:"Сон серед галасу",instruction:"Знайди персонажа, який намагається відпочити або заснути, поки навколо відбувається повний безлад."},
+    teapot:{title:"Чаювання в королівському саду",instruction:"Знайди сад, квіти чи стіл, де затишок раптово перетворюється на дивну гру."}
+  },
+  10:{
+    mock_turtle:{title:"Морська історія",instruction:"Знайди морську сцену або істоту, яка могла б розповісти про далекі місця й незвичайні пригоди."},
+    gryphon:{title:"Дорога до танцю",instruction:"Обери фантастичну істоту або пару персонажів, які могли б повести тебе на химерний танець."},
+    school:{title:"Урок танцю омарів",instruction:"Знайди сцену з ритмом, повторюваними рухами чи навчанням нового кроку."}
+  },
+  12:{
+    cake:{title:"Останній доказ",instruction:"Знайди ласощі або частування, яке могло б стати головним доказом у судовій залі."},
+    knave:{title:"Суд карткових персонажів",instruction:"Знайди карткових героїв або сцену, де хтось намагається довести свою невинуватість."},
+    witnesses:{title:"Свідчення Аліси",instruction:"Обери сцену, де героїня сміливо говорить правду перед тими, хто вирішує її долю."}
+  }
 };
 
 const routeNames = { key: "Золотий ключик", mushroom: "Чарівний гриб", bottle: "Пляшечка" };
@@ -165,20 +145,53 @@ async function getParticipant(id) {
   return r.rows[0];
 }
 
-function taskForEpisode(ep, route, selectedAttribute) {
-  if (ep.type !== "task") return null;
-  const challenge = challengeData[ep.id];
-  if (challenge) {
-    const attribute = challenge.attributes.find(([key]) => key === selectedAttribute);
-    if (!attribute) return null;
-    return { number: ep.task, attribute: attribute[1], title: attribute[1], instruction: attribute[2],
-      condition: "Обери будь-яку відповідну ілюстрацію з розмальовок Disney/Pixar. Не обов'язково, щоб на ній були персонажі з «Аліси в Дивокраї».", common: false };
+async function migrateProgressToTwelve(p) {
+  if (p.story_flags?.episodeFormat === "book-12") return p;
+  const completed = (Array.isArray(p.completed_tasks) ? p.completed_tasks : []).map(Number).filter(n => n >= 1 && n <= 12);
+  const firstUnfinished = Array.from({length:12}, (_,i)=>i+1).find(n=>!completed.includes(n)) || 12;
+  const choices = {...(p.choices || {})};
+  for (const [episodeId, challenge] of Object.entries(challengeData)) {
+    const selected = choices[episodeId];
+    if (selected && !challenge.attributes.some(([key])=>key===selected)) delete choices[episodeId];
   }
-  if (ep.common) return { number: ep.task, title: ep.taskTitle, instruction: ep.instruction, condition: ep.condition, common: true };
-  const variant = ep.variants[route || "key"];
-  return { number: ep.task, title: variant[0], instruction: variant[1], condition: "Обери будь-яку відповідну ілюстрацію з розмальовок Disney/Pixar. Не обов'язково, щоб на ній були персонажі з «Аліси в Дивокраї».", common: false };
+  const flags = {...(p.story_flags || {}), episodeFormat:"book-12"};
+  const routeByFirstAttribute = {key:"key",door:"mushroom",keyhole:"bottle"};
+  let route = p.current_route;
+  const history = Array.isArray(p.route_history) ? [...p.route_history] : [];
+  if (!route && routeByFirstAttribute[choices["1"]]) {
+    route = routeByFirstAttribute[choices["1"]];
+    history.push({episode:1,route,attribute:choices["1"],at:new Date().toISOString()});
+  }
+  await pool.query("UPDATE participants SET current_episode=$2,current_route=$3,route_history=$4,choices=$5,story_flags=$6,updated_at=NOW() WHERE telegram_id=$1",
+    [p.telegram_id,firstUnfinished,route,JSON.stringify(history),JSON.stringify(choices),JSON.stringify(flags)]);
+  return {...p,current_episode:firstUnfinished,current_route:route,route_history:history,choices,story_flags:flags,completed_tasks:completed};
 }
 
+function taskForEpisode(ep, route, choices = {}) {
+  const routeCondition = {
+    key:"Додай до роботи мотив прихованого проходу, таємного місця або загадкового знака.",
+    mushroom:"Додай природну деталь: рослину, гриб або маленького мешканця лісу.",
+    bottle:"Передай зміну масштабу, часу чи звичних пропорцій."
+  }[route] || "Додай деталь, що нагадує про шлях, обраний на початку пригоди.";
+  const challenge = challengeData[ep.id];
+  if (challenge) {
+    const attribute = challenge.attributes.find(([key]) => key === choices[String(ep.id)]);
+    if (!attribute) return null;
+    return { number:ep.task, attribute:attribute[1], title:attribute[1], instruction:attribute[2],
+      condition:`Обери ілюстрацію з будь-якої розмальовки. Шляхова умова: ${routeCondition}`, common:false };
+  }
+  if (ep.type === "staticTask") {
+    const options = staticTasks[ep.id] || {};
+    const previousChoice = choices[String(ep.id - 1)];
+    const task = options[previousChoice] || options.default || Object.values(options)[0];
+    if (!task) return null;
+    return { number:ep.task, title:task.title, instruction:task.instruction,
+      condition:`Обери ілюстрацію з будь-якої розмальовки. Шляхова умова: ${routeCondition}`, common:false };
+  }
+  if (ep.type !== "task") return null;
+  if (ep.common) return { number:ep.task, title:ep.taskTitle, instruction:ep.instruction, condition:ep.condition, common:true };
+  return null;
+}
 async function initDb() {
   const schema = fs.readFileSync(path.join(__dirname, "db", "schema.sql"), "utf8");
   await pool.query(schema);
@@ -187,76 +200,60 @@ async function initDb() {
 app.get("/api/me", auth, async (req,res) => {
   try {
     await ensureParticipant(req.user);
-    const p = await getParticipant(req.user.id);
-    const routeByFirstAttribute = {key:"key",door:"mushroom",keyhole:"bottle"};
+    let p = await getParticipant(req.user.id);
+    p = await migrateProgressToTwelve(p);
+    const routeByAttribute = {key:"key",door:"mushroom",keyhole:"bottle",caterpillar:"key",mushroom:"mushroom",hookah:"bottle"};
     let currentRoute = p.current_route;
     let routeHistory = Array.isArray(p.route_history) ? [...p.route_history] : [];
     const firstAttribute = p.choices?.["1"];
-    if (!currentRoute && routeByFirstAttribute[firstAttribute]) {
-      currentRoute = routeByFirstAttribute[firstAttribute];
+    if (!currentRoute && routeByAttribute[firstAttribute]) {
+      currentRoute = routeByAttribute[firstAttribute];
       routeHistory.push({episode:1,route:currentRoute,attribute:firstAttribute,at:new Date().toISOString()});
       await pool.query("UPDATE participants SET current_route=$2,route_history=$3,updated_at=NOW() WHERE telegram_id=$1",
         [req.user.id,currentRoute,JSON.stringify(routeHistory)]);
     }
-    const routeStories = {
-      key:"Золотий ключик легко повернувся в замку. За дверима простягається шлях таємних проходів і прихованих місць.",
-      door:"Маленькі дверцята відчинилися, і за ними розкинувся чарівний сад із дивовижними рослинами.",
-      keyhole:"Зазирнувши крізь замкову щілину, ти побачила світ, де змінюються розміри, час і звичні правила."
-    };
-    const routeTasks = {
-      key:{title:"Секретний прохід",instruction:"Знайди у своїй колекції розмальовку з дверима, ключем або прихованим входом. Обери місце, крізь яке могла б початися твоя пригода."},
-      mushroom:{title:"Стежка за дверцятами",instruction:"Знайди розмальовку із садом, квітами, деревами чи маленькими мешканцями природи. Уяви, що одна з деталей веде до чарівного лісу."},
-      bottle:{title:"Світ крізь замкову щілину",instruction:"Знайди предмет або персонажа, який здається маленьким, але приховує великий світ. Обери сцену, де змінюються пропорції, час або звичні правила."}
-    };
-    res.json({ user: { id: p.telegram_id, first_name: p.first_name, username: p.username },
-      progress: { currentEpisode: p.current_episode, currentRoute, routeHistory,
-        choices: p.choices, storyFlags: p.story_flags, completedTasks: p.completed_tasks },
-      episodes: episodes.map(e => ({...e, story: e.id === 2 ? (routeStories[firstAttribute] || e.story) : (challengeData[e.id]?.story || e.story),
-        attributes: challengeData[e.id]?.attributes.map(([key,label,instruction])=>({key,label,instruction})) || null,
-        branchTask: e.id === 2 ? (routeTasks[currentRoute || "key"] || null) : null,
-        task: taskForEpisode(e, currentRoute, p.choices?.[String(e.id)])})),
+    res.json({ user:{id:p.telegram_id,first_name:p.first_name,username:p.username},
+      progress:{currentEpisode:p.current_episode,currentRoute,routeHistory,choices:p.choices,storyFlags:p.story_flags,completedTasks:p.completed_tasks},
+      episodes:episodes.map(e=>({...e,
+        story:challengeData[e.id]?.story || "",
+        attributes:challengeData[e.id]?.attributes.map(([key,label,instruction])=>({key,label,instruction})) || null,
+        task:taskForEpisode(e,currentRoute,p.choices || {})
+      })),
       routeNames });
   } catch(e) { console.error(e); res.status(500).json({error:"Помилка завантаження профілю"}); }
 });
 
 app.post("/api/choice", auth, async (req,res) => {
-  const { episodeId, choice } = req.body || {};
-  const ep = episodes.find(e => e.id === Number(episodeId));
-  if (!ep || (!['choice','routeChoice'].includes(ep.type) && !(ep.type === 'task' && challengeData[ep.id]))) return res.status(400).json({error:"У цьому епізоді немає вибору"});
+  const {episodeId,choice} = req.body || {};
+  const ep = episodes.find(e=>e.id===Number(episodeId) && e.type==="task" && challengeData[e.id]);
+  if (!ep) return res.status(400).json({error:"У цьому епізоді немає вибору атрибута"});
   try {
     await ensureParticipant(req.user);
     const p = await getParticipant(req.user.id);
     if (Number(episodeId) > p.current_episode) return res.status(409).json({error:"Спочатку пройди попередні епізоди"});
-    if (ep.type === "task" && !challengeData[ep.id].attributes.some(([key]) => key === choice))
+    if (!challengeData[ep.id].attributes.some(([key])=>key===choice))
       return res.status(400).json({error:"Обери один з атрибутів цього епізоду"});
-    const choices = {...p.choices, [episodeId]: choice};
+    const choices = {...(p.choices||{}),[String(episodeId)]:choice};
     let route = p.current_route;
-    let history = Array.isArray(p.route_history) ? [...p.route_history] : [];
-    if (ep.type === "task" && Number(episodeId) === 1) {
-      const routeByAttribute = {key:"key",door:"mushroom",keyhole:"bottle"};
-      route = routeByAttribute[choice];
-      history.push({episode:1,route,attribute:choice,at:new Date().toISOString()});
+    const history = Array.isArray(p.route_history) ? [...p.route_history] : [];
+    const routeByEpisodeAttribute = {
+      1:{key:"key",door:"mushroom",keyhole:"bottle"},
+      5:{caterpillar:"key",mushroom:"mushroom",hookah:"bottle"}
+    };
+    const nextRoute = routeByEpisodeAttribute[Number(episodeId)]?.[choice];
+    if (nextRoute) {
+      route = nextRoute;
+      history.push({episode:Number(episodeId),route,attribute:choice,at:new Date().toISOString()});
     }
-    if ([6,12].includes(Number(episodeId))) {
-      if (!validRoutes.has(choice)) return res.status(400).json({error:"Невідомий маршрут"});
-      route = choice;
-      history.push({episode:Number(episodeId), route:choice, at:new Date().toISOString()});
-    }
-    const flags = {...p.story_flags};
-    if (episodeId === 10) flags.ally = choice;
-    if (episodeId === 14) flags.invitation = choice;
-    if (episodeId === 16) flags.queenSide = choice;
-    if (episodeId === 22) flags.ending = choice;
-    const nextEpisode = ep.type === "task" ? p.current_episode : Number(episodeId)+1;
-    await pool.query("UPDATE participants SET current_route=$2, route_history=$3, choices=$4, story_flags=$5, current_episode=GREATEST(current_episode,$6), updated_at=NOW() WHERE telegram_id=$1",
-      [req.user.id, route, JSON.stringify(history), JSON.stringify(choices), JSON.stringify(flags), nextEpisode]);
-    res.json({ok:true, currentRoute:route, nextEpisode});
+    await pool.query("UPDATE participants SET current_route=$2,route_history=$3,choices=$4,updated_at=NOW() WHERE telegram_id=$1",
+      [req.user.id,route,JSON.stringify(history),JSON.stringify(choices)]);
+    res.json({ok:true,currentRoute:route,nextEpisode:p.current_episode});
   } catch(e) { console.error(e); res.status(500).json({error:"Не вдалося зберегти вибір"}); }
 });
 
 app.post("/api/complete-task", auth, async (req,res) => {
   const { episodeId, note = "", imageUrl = "" } = req.body || {};
-  const ep = episodes.find(e => e.id === Number(episodeId) && e.type === "task");
+  const ep = episodes.find(e => e.id === Number(episodeId) && ["task","staticTask"].includes(e.type));
   if (!ep) return res.status(400).json({error:"Невідоме творче завдання"});
   if (String(note).length > 1000 || String(imageUrl).length > 1500) return res.status(400).json({error:"Занадто довгий текст"});
   try {
@@ -265,6 +262,8 @@ app.post("/api/complete-task", auth, async (req,res) => {
     if (Number(episodeId) > p.current_episode) return res.status(409).json({error:"Спочатку пройди попередні епізоди"});
     if (challengeData[ep.id] && !challengeData[ep.id].attributes.some(([key]) => key === p.choices?.[String(ep.id)]))
       return res.status(409).json({error:"Спочатку обери атрибут для цього завдання"});
+    if (ep.type === "staticTask" && !taskForEpisode(ep,p.current_route,p.choices || {}))
+      return res.status(409).json({error:"Не вдалося визначити завдання за попереднім вибором"});
     const completed = Array.isArray(p.completed_tasks) ? [...p.completed_tasks] : [];
     if (!completed.includes(ep.task)) completed.push(ep.task);
     await pool.query(
@@ -274,8 +273,8 @@ app.post("/api/complete-task", auth, async (req,res) => {
       [req.user.id, ep.task, String(note), String(imageUrl)]
     );
     await pool.query("UPDATE participants SET completed_tasks=$2, current_episode=GREATEST(current_episode,$3), updated_at=NOW() WHERE telegram_id=$1",
-      [req.user.id, JSON.stringify(completed), Number(episodeId)+1]);
-    res.json({ok:true, completedTasks:completed, nextEpisode:Number(episodeId)+1});
+      [req.user.id, JSON.stringify(completed), Math.min(Number(episodeId)+1,12)]);
+    res.json({ok:true, completedTasks:completed, nextEpisode:Math.min(Number(episodeId)+1,12)});
   } catch(e) { console.error(e); res.status(500).json({error:"Не вдалося зберегти роботу"}); }
 });
 
