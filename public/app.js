@@ -71,6 +71,21 @@ function render(){
   root.innerHTML=html;
 }
 function choiceMarkup(ep){
+  if(ep.choice==="routeChange"){
+    const current=state.progress.currentRoute;
+    const routes={
+      key:{stay:"Залишитися на Шляху Ключика",change:"Відчинити таємний коридор",story:"двері й приховані місця"},
+      mushroom:{stay:"Залишитися в Забутому саду",change:"Звернути до Забутого саду",story:"лісові дива й чарівні рослини"},
+      bottle:{stay:"Залишитися в Залі відображень",change:"Увійти до Зали відображень",story:"зміни розмірів і незвичайний час"}
+    };
+    return `<div class="choice-list">${["key","mushroom","bottle"].map(route=>{
+      const place=routes[route];
+      const isCurrent=route===current;
+      const title=isCurrent?place.stay:place.change;
+      const description=isCurrent?`Продовжити обраний раніше шлях: ${place.story}.`:`Змінити маршрут і відкрити нову частину Дивокраю: ${place.story}.`;
+      return `<button class="choice" onclick="selectChoice('${route}',this)"><strong>${esc(title)}</strong><span>${esc(description)}</span></button>`;
+    }).join("")}</div>`;
+  }
   const choices={
     initialRoute:[
       ["key","🗝️ Золотий ключик","Двері, замки, приховані місця та королівські таємниці."],
