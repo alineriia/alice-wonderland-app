@@ -21,7 +21,7 @@ const episodes = [
   { id:1, title:"Запізнілий гість", type:"task", task:1, story:"У Дивокраї час поводиться дивно. Пригода починається з таємничого поспіху й першої знахідки.", taskTitle:"Час пригод", common:true,
     instruction:"Знайди й розфарбуй ілюстрацію з годинником, годинниковим механізмом, твариною або персонажем, який кудись поспішає, чи дорогою в невідоме.",
     condition:"На ілюстрації має бути хоча б один символ часу, поспіху або початку подорожі." },
-  { id:2, title:"Три незвичайні предмети", type:"choice", story:"Перед тобою три предмети. Обери той, який визначить початковий маршрут твоєї пригоди.", choice:"initialRoute" },
+  { id:2, title:"Відчинені дверцята", type:"story", story:"Твій вибір у попередньому епізоді вже визначив напрямок пригоди. Відчини дверцята й подивися, що чекає по той бік." },
   { id:3, title:"Перший секрет", type:"task", task:2, taskTitle:"Перший секрет", variants:{
     key:["Таємничий прохід","Знайди двері, ключ, замок, ворота або приховану кімнату. На ілюстрації має бути елемент, пов'язаний із входом або відкриванням."],
     mushroom:["Грибна таємниця","Знайди гриби, лісову галявину, незвичайні рослини або лісових мешканців. На зображенні має бути гриб або виразний природний мотив."],
@@ -188,12 +188,27 @@ app.get("/api/me", auth, async (req,res) => {
   try {
     await ensureParticipant(req.user);
     const p = await getParticipant(req.user.id);
+    const routeByFirstAttribute = {key:"key",door:"mushroom",keyhole:"bottle"};
+    let currentRoute = p.current_route;
+    let routeHistory = Array.isArray(p.route_history) ? [...p.route_history] : [];
+    const firstAttribute = p.choices?.["1"];
+    if (!currentRoute && routeByFirstAttribute[firstAttribute]) {
+      currentRoute = routeByFirstAttribute[firstAttribute];
+      routeHistory.push({episode:1,route:currentRoute,attribute:firstAttribute,at:new Date().toISOString()});
+      await pool.query("UPDATE participants SET current_route=$2,route_history=$3,updated_at=NOW() WHERE telegram_id=$1",
+        [req.user.id,currentRoute,JSON.stringify(routeHistory)]);
+    }
+    const routeStories = {
+      key:"Золотий ключик легко повернувся в замку. За дверима простягається шлях таємних проходів і прихованих місць.",
+      door:"Маленькі дверцята відчинилися, і за ними розкинувся чарівний сад із дивовижними рослинами.",
+      keyhole:"Зазирнувши крізь замкову щілину, ти побачила світ, де змінюються розміри, час і звичні правила."
+    };
     res.json({ user: { id: p.telegram_id, first_name: p.first_name, username: p.username },
-      progress: { currentEpisode: p.current_episode, currentRoute: p.current_route, routeHistory: p.route_history,
+      progress: { currentEpisode: p.current_episode, currentRoute, routeHistory,
         choices: p.choices, storyFlags: p.story_flags, completedTasks: p.completed_tasks },
-      episodes: episodes.map(e => ({...e, story: challengeData[e.id]?.story || e.story,
+      episodes: episodes.map(e => ({...e, story: e.id === 2 ? (routeStories[firstAttribute] || e.story) : (challengeData[e.id]?.story || e.story),
         attributes: challengeData[e.id]?.attributes.map(([key,label,instruction])=>({key,label,instruction})) || null,
-        task: taskForEpisode(e, p.current_route, p.choices?.[String(e.id)])})),
+        task: taskForEpisode(e, currentRoute, p.choices?.[String(e.id)])})),
       routeNames });
   } catch(e) { console.error(e); res.status(500).json({error:"Помилка завантаження профілю"}); }
 });
@@ -211,7 +226,12 @@ app.post("/api/choice", auth, async (req,res) => {
     const choices = {...p.choices, [episodeId]: choice};
     let route = p.current_route;
     let history = Array.isArray(p.route_history) ? [...p.route_history] : [];
-    if ([2,6,12].includes(Number(episodeId))) {
+    if (ep.type === "task" && Number(episodeId) === 1) {
+      const routeByAttribute = {key:"key",door:"mushroom",keyhole:"bottle"};
+      route = routeByAttribute[choice];
+      history.push({episode:1,route,attribute:choice,at:new Date().toISOString()});
+    }
+    if ([6,12].includes(Number(episodeId))) {
       if (!validRoutes.has(choice)) return res.status(400).json({error:"Невідомий маршрут"});
       route = choice;
       history.push({episode:Number(episodeId), route:choice, at:new Date().toISOString()});
